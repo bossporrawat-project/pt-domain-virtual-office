@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PT Domain &amp; Cloud Co., Ltd. — 2.5D Virtual Office &amp; Live Domain Platform</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #0b1120;
+      --card: #111827;
+      --card-border: #1e293b;
+      --border: #263248;
+      --foreground: #f8fafc;
+      --muted-foreground: #94a3b8;
+      --primary: #0ea5e9;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --secondary-foreground: #e2e8f0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    :root.light {
+      --background: #f4f6fa;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #0284c7;
+      --primary-foreground: #ffffff;
+      --secondary: #f1f5f9;
+      --secondary-foreground: #1e293b;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 9999px; }
+    pre, code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-3 sm:py-4 space-y-3">
+
+    <!-- Top Command Bar -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-sm shrink-0">
+            PT
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight">PT Domain &amp; Cloud Co., Ltd. — Virtual Office 2.5D</h1>
+              <span id="status-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+                <span class="w-2 h-2 rounded-full bg-[var(--success)]"></span>
+                <span>12 พนักงานกำลังทำงานจริง</span>
+              </span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+              บริษัทขายโดเมนครบวงจร • กดคลิกตัวละครบนฉาก 2.5D เพื่อดูงานจริง หรือเรียกเฮดทุกทีมเข้าห้องประชุมกลาง
+            </p>
+          </div>
+        </div>
+
+        <!-- Primary Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-summon-meeting" type="button"
+            class="px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer flex items-center gap-1.5">
+            <span>🔔</span>
+            <span id="btn-summon-label">เรียกเฮดทุกทีมเข้าห้องประชุม</span>
+          </button>
+
+          <button id="btn-mode-meeting" type="button"
+            class="px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition cursor-pointer flex items-center gap-1.5">
+            <span>🙋‍♂️</span>
+            <span>คำถามจาก PM ปอนด์</span>
+            <span id="pm-pending-count" class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-[var(--warning)] text-black tabular-nums">4</span>
+          </button>
+
+          <button id="btn-mode-storefront" type="button"
+            class="px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition cursor-pointer flex items-center gap-1.5">
+            <span>🌐</span>
+            <span>ทดลองเว็บขายโดเมนจริง</span>
+          </button>
+
+          <button id="btn-theme-toggle" type="button"
+            class="px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition cursor-pointer flex items-center gap-1.5"
+            title="สลับโหมดมืด/สว่าง">
+            <span>🌓</span>
+            <span>ธีม</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dynamic Live KPI Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-[var(--border)]">
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2">
+          <div class="text-xs text-[var(--muted-foreground)]">SaaS เชื่อม ICANN</div>
+          <div id="kpi-registrar" class="text-xs sm:text-sm font-semibold mt-0.5 truncate">Openprovider (ราคาทุนโรงงาน)</div>
+        </div>
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2">
+          <div class="text-xs text-[var(--muted-foreground)]">ต้นทุน vs ราคาขาย (.com)</div>
+          <div id="kpi-price" class="text-xs sm:text-sm font-semibold mt-0.5 tabular-nums">360฿ → 399฿/ปี</div>
+        </div>
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2">
+          <div class="text-xs text-[var(--muted-foreground)]">กำไรสุทธิต่อโดเมน (PromptPay)</div>
+          <div id="kpi-margin" class="text-xs sm:text-sm font-semibold text-[var(--success)] mt-0.5 tabular-nums">+31.78 ฿ / โดเมน</div>
+        </div>
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2">
+          <div class="text-xs text-[var(--muted-foreground)]">ความคืบหน้า Sprint เปิดบริษัท</div>
+          <div class="flex items-center gap-2 mt-1">
+            <div class="flex-1 h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+              <div id="kpi-sprint-bar" class="h-full bg-[var(--primary)] transition-all duration-300" style="width: 72%;"></div>
+            </div>
+            <span id="kpi-sprint-pct" class="text-xs font-semibold tabular-nums">72%</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Split Workspace: 2.5D Isometric Stage + Interactive Inspector/Meeting/Storefront -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-3 items-start">
+
+      <!-- Left/Top: 2.5D Isometric Virtual Office Canvas -->
+      <section class="xl:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col">
+        <!-- Stage Header & Quick Controls -->
+        <div class="px-3 py-2.5 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold">แผนผังออฟฟิศ 2.5D (Isometric Live Floor)</span>
+            <span id="meeting-floor-pill" class="hidden px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
+              กำลังประชุมในห้องกระจกกลาง
+            </span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-toggle-bubbles" type="button" class="px-2 py-1 rounded text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] cursor-pointer">
+              ซ่อน/แสดงข้อความงาน
+            </button>
+            <button id="btn-zoom-in" type="button" class="px-2 py-1 rounded text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] cursor-pointer" aria-label="Zoom in">+</button>
+            <button id="btn-zoom-out" type="button" class="px-2 py-1 rounded text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] cursor-pointer" aria-label="Zoom out">-</button>
+            <button id="btn-zoom-reset" type="button" class="px-2 py-1 rounded text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] cursor-pointer">รีเซ็ตมุมมอง</button>
+          </div>
+        </div>
+
+        <!-- Canvas Viewport -->
+        <div class="relative w-full bg-[var(--background)]">
+          <canvas id="office-canvas" class="block w-full h-[380px] sm:h-[480px] lg:h-[540px] cursor-pointer"></canvas>
+
+          <!-- Floating Legend -->
+          <div class="absolute bottom-2 left-2 right-2 pointer-events-none flex flex-wrap items-center justify-between gap-2">
+            <div class="pointer-events-auto bg-[var(--card)]/90 backdrop-blur border border-[var(--border)] rounded-lg px-2.5 py-1.5 flex flex-wrap items-center gap-3 text-xs">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#d97706]"></span>บริหาร &amp; PM</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#2563eb]"></span>Engineering &amp; DB</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#059669]"></span>การเงิน &amp; ภาษี</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#e11d48]"></span>การตลาด &amp; CRM</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#0284c7]"></span>ห้องประชุมกลาง</span>
+            </div>
+            <div class="pointer-events-auto bg-[var(--card)]/90 backdrop-blur border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--muted-foreground)]">
+              คลิกที่ตัวละครหรือลากเพื่อเลื่อนฉาก
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Character Roster Strip (Mobile-friendly selector) -->
+        <div class="p-2.5 border-t border-[var(--border)] bg-[var(--card)]">
+          <div class="text-xs text-[var(--muted-foreground)] mb-1.5 flex items-center justify-between">
+            <span>เลือกพนักงานเพื่อดูหน้าจอทำงานจริง (คลิกที่ตัวละครบนฉากก็ได้):</span>
+            <span class="tabular-nums">12 ตำแหน่ง • 4 แผนก</span>
+          </div>
+          <div id="roster-strip" class="flex items-center gap-1.5 overflow-x-auto pb-1 custom-scroll"></div>
+        </div>
+      </section>
+
+      <!-- Right/Bottom: 3-Mode Interactive Panel -->
+      <section class="xl:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col">
+        <!-- Mode Switch Tabs -->
+        <div class="p-2 border-b border-[var(--border)] flex items-center gap-1.5 overflow-x-auto whitespace-nowrap bg-[var(--background)]">
+          <button data-mode="inspector" type="button" class="mode-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+            🖥️ หน้าจอทำงานจริง
+          </button>
+          <button data-mode="meeting" type="button" class="mode-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+            🤝 ห้องประชุม &amp; PM ถามบอส
+          </button>
+          <button data-mode="storefront" type="button" class="mode-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+            🌐 เว็บขายโดเมน (Live Demo)
+          </button>
+        </div>
+
+        <!-- Mode A: Live Workstation Inspector -->
+        <div id="panel-inspector" class="p-3 sm:p-4 space-y-3"></div>
+
+        <!-- Mode B: Boardroom Meeting & PM Decisions -->
+        <div id="panel-meeting" class="hidden p-3 sm:p-4 space-y-3"></div>
+
+        <!-- Mode C: Live Working Domain Storefront -->
+        <div id="panel-storefront" class="hidden p-3 sm:p-4 space-y-3"></div>
+      </section>
+    </div>
+
+    <!-- Bottom Live Cross-Department Activity Stream -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-[var(--success)]"></span>
+          <h2 class="text-xs sm:text-sm font-semibold">Live Company Activity Log (สิ่งที่แต่ละทีมกำลังทำแบบ Real-time)</h2>
+        </div>
+        <span class="text-xs text-[var(--muted-foreground)]">ซิงค์ข้อมูลอัตโนมัติระหว่าง Database / Backend / Finance / Marketing</span>
+      </div>
+      <div id="activity-feed" class="mt-2.5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 max-h-[210px] overflow-y-auto custom-scroll pr-1"></div>
+    </section>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & REAL COMPANY MODEL (Synced across Canvas, Inspector, Meeting, Storefront)
+    // =========================================================================
+    const companyState = {
+      registrar: 'openprovider',         // 'openprovider' | 'resellerclub'
+      pricingStrategy: 'low_price',      // 'low_price' | 'bundle_99' | 'premium_dns'
+      paymentFlow: 'promptpay_card',     // 'promptpay_card' | 'promptpay_wht'
+      mvpScope: 'full_dns',              // 'core_store' | 'full_dns'
+      fxRate: 34.5,
+      customComRetail: null,
+      meetingActive: false,
+      summonedHeadIds: ['pm-pond', 'pixel', 'bolt', 'archi', 'fin', 'nova'],
+      decisionsAnswered: {
+        registrar: false,
+        pricing: false,
+        payment: false,
+        mvp: false
+      },
+      selectedCharId: 'pm-pond',
+      activeMode: 'inspector', // 'inspector' | 'meeting' | 'storefront'
+      showBubbles: true,
+      cart: [],
+      lastSearchResults: [],
+      lastSearchRoot: 'pttect',
+      checkoutBanner: '',
+      registeredDomains: [
+        { domain: 'pttect-studio.com', owner: 'P.T. Tect Studio', providerId: 'op_109241', status: 'active', whoisPrivacy: true, expires: '2027-12-17', ns: ['ns1.pttect-dns.net', 'ns2.pttect-dns.net'] },
+        { domain: 'bosi-robot.ai', owner: 'Bosi AI Lab', providerId: 'op_109242', status: 'active', whoisPrivacy: true, expires: '2027-12-17', ns: ['ns1.pttect-dns.net', 'ns2.pttect-dns.net'] },
+        { domain: 'siam-dental.in.th', owner: 'Siam Dental Clinic', providerId: 'thnic_8841', status: 'active', whoisPrivacy: false, expires: '2027-12-17', ns: ['ns1.pttect-dns.net', 'ns2.pttect-dns.net'] }
+      ],
+      dnsRecords: [
+        { domain: 'pttect-studio.com', type: 'A', host: '@', value: '76.76.21.21', ttl: 3600 },
+        { domain: 'pttect-studio.com', type: 'CNAME', host: 'www', value: 'cname.vercel-dns.com', ttl: 3600 },
+        { domain: 'pttect-studio.com', type: 'TXT', host: '@', value: 'v=spf1 include:_spf.google.com ~all', ttl: 3600 }
+      ],
+      meetingChat: [
+        { sender: 'PM ปอนด์', role: 'Project Manager', time: '09:45', text: 'สวัสดีครับบอส! ทีม Engineering, Database, Finance และ Marketing เตรียมงานโครงสร้างบริษัทขายโดเมนพร้อมแล้ว ตอนนี้ติด 4 หัวข้อตัดสินใจจากบอสเพื่อให้ทั้งบริษัทเดินต่อพร้อมกันครับ' },
+        { sender: 'Fin (CFO)', role: 'Head of Finance', time: '09:46', text: 'ฝั่งการเงินคำนวณต้นทุน Openprovider ($10.44) เทียบ ResellerClub ($11.20) ไว้แล้วครับ ถ้าบอสเลือกเน้นขายถูกกว่าเจ้าอื่น แนะนำ Openprovider + PromptPay QR (ค่าธรรมเนียมแค่ 1.65%) ครับ' }
+      ],
+      activityLog: [
+        { time: '09:50:12', actor: 'Bolt', dept: 'Backend', text: 'เชื่อม Cloudflare DoH + RDAP endpoint สำหรับเช็คชื่อโดเมนว่างแบบ Real-time สำเร็จ' },
+        { time: '09:49:48', actor: 'Archi', dept: 'Database', text: 'รัน migration สร้างตาราง tld_pricing_catalog, domains, domain_orders, dns_records' },
+        { time: '09:49:10', actor: 'Fin', dept: 'Finance', text: 'อัปเดตโมเดล FX 34.50 ฿/USD — กำไรสุทธิ .com ที่ 399฿ อยู่ที่ +31.78฿/โดเมน' },
+        { time: '09:48:35', actor: 'Pixel', dept: 'Frontend', text: 'ประกอบหน้า Domain Search Bar + ตารางเทียบราคาคู่แข่ง + PromptPay QR Modal' },
+        { time: '09:47:50', actor: 'Nova', dept: 'Marketing', text: 'สรุปจุดขายหลัก: ถูกกว่า GoDaddy/HostAtom 30-45% พร้อมแถม WHOIS Privacy ฟรี' },
+        { time: '09:47:05', actor: 'PM ปอนด์', dept: 'PM', text: 'รอคำตอบจากบอส 4 ข้อในห้องประชุม เพื่อล็อก Spec เฟส 1 ให้ทุกทีม' }
+      ]
+    };
+
+    const TLD_BASE = [
+      { tld: '.com', costUsdOp: 10.44, costUsdRc: 11.20, marketAvg: 650, whoisFree: true, note: 'นิยมสูงสุดสำหรับธุรกิจและองค์กร' },
+      { tld: '.net', costUsdOp: 11.65, costUsdRc: 12.60, marketAvg: 690, whoisFree: true, note: 'เหมาะกับบริษัทเทคโนโลยี/เครือข่าย' },
+      { tld: '.org', costUsdOp: 10.95, costUsdRc: 12.10, marketAvg: 640, whoisFree: true, note: 'เหมาะกับองค์กร สถาบัน และคอมมูนิตี้' },
+      { tld: '.io',  costUsdOp: 36.00, costUsdRc: 39.50, marketAvg: 1890, whoisFree: true, note: 'ยอดฮิตสำหรับ Tech Startup & SaaS' },
+      { tld: '.ai',  costUsdOp: 68.00, costUsdRc: 74.00, marketAvg: 3200, whoisFree: true, note: 'สำหรับธุรกิจ AI และระบบอัตโนมัติ' },
+      { tld: '.in.th', costUsdOp: 14.50, costUsdRc: 15.20, marketAvg: 690, whoisFree: false, note: 'โดเมนไทยสำหรับบุคคลและร้านค้าไทย' }
+    ];
+
+    function getPricingSnapshot() {
+      const fx = companyState.fxRate;
+      const isOp = companyState.registrar === 'openprovider';
+      const comBase = TLD_BASE[0];
+      const comUsd = isOp ? comBase.costUsdOp : comBase.costUsdRc;
+      const wholesaleThb = comUsd * fx;
+
+      let retailCom = 399;
+      let promoCom = 99;
+      let strategyLabel = 'ราคาถูกกว่าตลาด (399฿/ปี)';
+      if (companyState.pricingStrategy === 'bundle_99') {
+        retailCom = 429;
+        promoCom = 99;
+        strategyLabel = 'โปรปีแรก 99฿ พ่วงแพ็กเกจทำเว็บ';
+      } else if (companyState.pricingStrategy === 'premium_dns') {
+        retailCom = 450;
+        promoCom = 299;
+        strategyLabel = '450฿ พร้อม Managed DNS & Email';
+      }
+      if (companyState.customComRetail !== null) {
+        retailCom = companyState.customComRetail;
+      }
+
+      const vat = retailCom * 0.07;
+      const customerTotal = retailCom + vat;
+      const gatewayFeeRate = companyState.paymentFlow === 'promptpay_card' ? 0.0165 : 0.0165;
+      const gatewayFee = customerTotal * gatewayFeeRate;
+      const netProfit = retailCom - wholesaleThb - gatewayFee;
+      const monthlySaasFee = isOp ? (9.90 * fx) : 0;
+      const breakEvenCount = netProfit > 0 && monthlySaasFee > 0 ? Math.ceil(monthlySaasFee / netProfit) : 0;
+
+      const tlds = TLD_BASE.map((item, idx) => {
+        const usd = isOp ? item.costUsdOp : item.costUsdRc;
+        const costThb = usd * fx;
+        let sell = Math.ceil((costThb + 39) / 10) * 10 - 1;
+        if (idx === 0) sell = retailCom;
+        const promo = idx === 0 && companyState.pricingStrategy === 'bundle_99' ? 99 : Math.max(99, sell - 100);
+        return {
+          ...item,
+          costUsd: usd,
+          costThb: Number(costThb.toFixed(2)),
+          retailThb: sell,
+          promoThb: promo,
+          savingVsMarket: Math.max(0, item.marketAvg - sell)
+        };
+      });
+
+      return {
+        isOp,
+        strategyLabel,
+        comUsd,
+        wholesaleThb: Number(wholesaleThb.toFixed(2)),
+        retailCom,
+        promoCom,
+        vat: Number(vat.toFixed(2)),
+        customerTotal: Number(customerTotal.toFixed(2)),
+        gatewayFee: Number(gatewayFee.toFixed(2)),
+        netProfit: Number(netProfit.toFixed(2)),
+        monthlySaasFee: Number(monthlySaasFee.toFixed(2)),
+        breakEvenCount,
+        tlds
+      };
+    }
+
+    // =========================================================================
+    // 2. DEPARTMENTS & 12 ANIMATED 2.5D CHARACTERS
+    // =========================================================================
+    const CHARACTERS = [
+      // Executive & PM Zone (Top-Left)
+      {
+        id: 'pm-pond',
+        name: 'PM ปอนด์',
+        role: 'Project Manager (Head)',
+        dept: 'บริหาร & PM',
+        deptColor: '#d97706',
+        isHead: true,
+        desk: { x: 2.3, y: 2.1 },
+        meetingSeat: { x: 6.5, y: 6.1 },
+        hairColor: '#1e293b',
+        shirtColor: '#d97706',
+        hasGlasses: true,
+        progress: 78,
+        tickers: [
+          'รอคำตอบบอส 4 ข้อเพื่อล็อก Spec',
+          'ประสานงาน Dev ↔ Finance ↔ Mkt',
+          'Sprint Review: 78% Ready'
+        ],
+        currentTask: 'สรุปคำถามสำคัญจากทุกแผนกเพื่อขอการตัดสินใจจากบอส (CEO) ในห้องประชุม'
+      },
+      {
+        id: 'lemon',
+        name: 'Lemon',
+        role: 'Chief of Staff',
+        dept: 'บริหาร & PM',
+        deptColor: '#d97706',
+        isHead: false,
+        desk: { x: 1.1, y: 4.1 },
+        meetingSeat: null,
+        hairColor: '#78350f',
+        shirtColor: '#f59e0b',
+        hasGlasses: false,
+        progress: 85,
+        tickers: [
+          'จัดทำ SLA จดโดเมนภายใน 15 วินาที',
+          'เช็คคิวอนุมัติงบมัดจำ Registrar',
+          'อัปเดต Timeline เปิดตัวใน 5 วัน'
+        ],
+        currentTask: 'ควบคุม Timeline เปิดบริการเว็บขายโดเมนและออกรายงานสรุปผู้บริหารรายวัน'
+      },
+      {
+        id: 'guard',
+        name: 'Guard',
+        role: 'Legal & ICANN Compliance',
+        dept: 'บริหาร & PM',
+        deptColor: '#d97706',
+        isHead: false,
+        desk: { x: 4.1, y: 1.2 },
+        meetingSeat: null,
+        hairColor: '#334155',
+        shirtColor: '#b45309',
+        hasGlasses: true,
+        progress: 90,
+        tickers: [
+          'ตรวจเงื่อนไข ICANN WHOIS Privacy',
+          'เช็คเอกสาร ภ.พ.20 สำหรับจด .co.th',
+          'ร่างนโยบาย PDPA & Terms of Service'
+        ],
+        currentTask: 'ตรวจสอบข้อกำหนด ICANN, THNIC และนโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA)'
+      },
+
+      // Engineering & Database Zone (Top-Right)
+      {
+        id: 'pixel',
+        name: 'Pixel',
+        role: 'Frontend Lead (Head)',
+        dept: 'Engineering',
+        deptColor: '#2563eb',
+        isHead: true,
+        desk: { x: 11.4, y: 1.8 },
+        meetingSeat: { x: 7.6, y: 5.7 },
+        hairColor: '#312e81',
+        shirtColor: '#2563eb',
+        hasGlasses: false,
+        progress: 82,
+        tickers: [
+          '<DomainSearchBar /> Live Check UI',
+          'ทำ Cart Drawer + PromptPay QR Modal',
+          'เทส Responsive บนมือถือ 360px'
+        ],
+        currentTask: 'พัฒนาหน้าเว็บค้นหาโดเมน, ตารางราคาเปรียบเทียบ และหน้าสแกน PromptPay QR'
+      },
+      {
+        id: 'bolt',
+        name: 'Bolt',
+        role: 'Backend Lead (Head)',
+        dept: 'Engineering',
+        deptColor: '#2563eb',
+        isHead: true,
+        desk: { x: 13.8, y: 1.9 },
+        meetingSeat: { x: 8.7, y: 6.1 },
+        hairColor: '#0f172a',
+        shirtColor: '#1d4ed8',
+        hasGlasses: true,
+        progress: 76,
+        tickers: [
+          'GET /api/domains/check (RDAP+DoH)',
+          'POST /v1beta/domains (Openprovider)',
+          'Webhook PromptPay → Auto DNS'
+        ],
+        currentTask: 'เขียน FastAPI เชื่อม Openprovider / ResellerClub API และ PromptPay Webhook'
+      },
+      {
+        id: 'archi',
+        name: 'Archi',
+        role: 'Database Architect (Head)',
+        dept: 'Engineering',
+        deptColor: '#2563eb',
+        isHead: true,
+        desk: { x: 11.4, y: 4.5 },
+        meetingSeat: { x: 8.7, y: 7.5 },
+        hairColor: '#1e293b',
+        shirtColor: '#0284c7',
+        hasGlasses: true,
+        progress: 88,
+        tickers: [
+          'CREATE TABLE tld_pricing_catalog',
+          'INDEX idx_domains_status_expires',
+          'JSONB nameservers + DNS records'
+        ],
+        currentTask: 'ออกแบบ PostgreSQL Schema จัดเก็บข้อมูลโดเมน ตารางราคา ออเดอร์ และ DNS Records'
+      },
+      {
+        id: 'cloudy',
+        name: 'Cloudy',
+        role: 'DevOps & DNS Infra',
+        dept: 'Engineering',
+        deptColor: '#2563eb',
+        isHead: false,
+        desk: { x: 14.0, y: 4.7 },
+        meetingSeat: null,
+        hairColor: '#475569',
+        shirtColor: '#0369a1',
+        hasGlasses: false,
+        progress: 70,
+        tickers: [
+          'ตั้งค่า ns1/ns2.pttect-dns.net',
+          'ตั้ง Rate Limit กันยิงบอทเช็คโดเมน',
+          'เปิด SSL Auto-Provisioning'
+        ],
+        currentTask: 'วางโครงสร้าง Anycast Nameservers, SSL อัตโนมัติ และระบบ Webhook Security'
+      },
+
+      // Finance & Accounting Zone (Bottom-Left)
+      {
+        id: 'fin',
+        name: 'Fin',
+        role: 'Head of Finance / CFO (Head)',
+        dept: 'การเงิน & ภาษี',
+        deptColor: '#059669',
+        isHead: true,
+        desk: { x: 1.8, y: 9.7 },
+        meetingSeat: { x: 7.6, y: 7.9 },
+        hairColor: '#064e3b',
+        shirtColor: '#059669',
+        hasGlasses: true,
+        progress: 92,
+        tickers: [
+          'คำนวณต้นทุน $10.44 × 34.5 = 360.18฿',
+          'เทียบค่าธรรมเนียม PromptPay 1.65%',
+          'จุดคุ้มทุน Openprovider: 11 โดเมน/ด.'
+        ],
+        currentTask: 'วิเคราะห์ Margin สุทธิต่อโดเมน, เผื่อความเสี่ยงค่าเงิน USD/THB และคำนวณจุดคุ้มทุน'
+      },
+      {
+        id: 'mint',
+        name: 'Mint',
+        role: 'Accounting & Tax',
+        dept: 'การเงิน & ภาษี',
+        deptColor: '#059669',
+        isHead: false,
+        desk: { x: 3.9, y: 11.4 },
+        meetingSeat: null,
+        hairColor: '#3f6212',
+        shirtColor: '#10b981',
+        hasGlasses: false,
+        progress: 80,
+        tickers: [
+          'คำนวณ VAT 7% แยกในใบเสร็จรับเงิน',
+          'เตรียมระบบออกใบหัก ณ ที่จ่าย 3%',
+          'วาง Flow เชื่อม Peak / FlowAccount'
+        ],
+        currentTask: 'วางระบบออกใบกำกับภาษีอิเล็กทรอนิกส์ (e-Tax) และรองรับหนังสือรับรองหัก ณ ที่จ่าย 3%'
+      },
+
+      // Marketing & Growth Zone (Bottom-Right)
+      {
+        id: 'nova',
+        name: 'Nova',
+        role: 'Head of Marketing / CMO (Head)',
+        dept: 'การตลาด & CRM',
+        deptColor: '#e11d48',
+        isHead: true,
+        desk: { x: 11.5, y: 9.7 },
+        meetingSeat: { x: 6.5, y: 7.5 },
+        hairColor: '#881337',
+        shirtColor: '#e11d48',
+        hasGlasses: false,
+        progress: 84,
+        tickers: [
+          'เทียบราคาเรา 399฿ vs GoDaddy 729฿',
+          'ออกแบบโปร .com 99฿ พ่วงทำเว็บ',
+          'วาง Funnel ยิงโฆษณา SME & คลินิก'
+        ],
+        currentTask: 'วางกลยุทธ์ตั้งราคาทำตลาดให้ถูกกว่าเจ้าอื่นและสร้างแคมเปญพ่วงแพ็กเกจทำเว็บ'
+      },
+      {
+        id: 'milo',
+        name: 'Milo',
+        role: 'Copywriter & SEO',
+        dept: 'การตลาด & CRM',
+        deptColor: '#e11d48',
+        isHead: false,
+        desk: { x: 13.9, y: 9.8 },
+        meetingSeat: null,
+        hairColor: '#4c1d95',
+        shirtColor: '#f43f5e',
+        hasGlasses: false,
+        progress: 75,
+        tickers: [
+          'เขียนบทความ SEO "จดโดเมนที่ไหนดี"',
+          'แต่งพาดหัว: ฟรี WHOIS ตลอดชีพ',
+          'ทำ Landing Page ภาษาไทยเข้าใจง่าย'
+        ],
+        currentTask: 'เขียน Copywriting หน้าร้านขายโดเมนและบทความ SEO ดึงลูกค้าออร์แกนิกในไทย'
+      },
+      {
+        id: 'sky',
+        name: 'Sky',
+        role: 'Customer Success & Transfer',
+        dept: 'การตลาด & CRM',
+        deptColor: '#e11d48',
+        isHead: false,
+        desk: { x: 12.6, y: 11.8 },
+        meetingSeat: null,
+        hairColor: '#1e3a8a',
+        shirtColor: '#ec4899',
+        hasGlasses: false,
+        progress: 79,
+        tickers: [
+          'ทำคู่มือย้ายโดเมน (EPP Code) 3 นาที',
+          'ตั้ง LINE OA แจ้งเตือนก่อนหมดอายุ 30 วัน',
+          'เตรียม Script ช่วยลูกค้าชี้ DNS ฟรี'
+        ],
+        currentTask: 'วางระบบซัพพอร์ตย้ายโดเมนจากเจ้าแพงมาที่เรา และตั้งแจ้งเตือนต่ออายุผ่าน LINE OA'
+      }
+    ];
+
+    // Live movement state for each character
+    const charActors = CHARACTERS.map((c, idx) => ({
+      ...c,
+      x: c.desk.x,
+      y: c.desk.y,
+      targetX: c.desk.x,
+      targetY: c.desk.y,
+      isMoving: false,
+      walkPhase: idx * 0.9,
+      tickerIndex: 0
+    }));
+
+    // =========================================================================
+    // 3. 2.5D ISOMETRIC CANVAS RENDERER
+    // =========================================================================
+    const canvas = document.getElementById('office-canvas');
+    const ctx = canvas.getContext('2d');
+
+    const camera = {
+      zoom: 1,
+      panX: 0,
+      panY: 0,
+      dragging: false,
+      dragMoved: false,
+      lastX: 0,
+      lastY: 0
+    };
+
+    const GRID_W = 16;
+    const GRID_H = 14;
+    const BASE_TILE_W = 46;
+    const BASE_TILE_H = 23;
+
+    function getThemePalette() {
+      const rootStyle = getComputedStyle(document.documentElement);
+      const isLightClass = document.documentElement.classList.contains('light');
+      const bgVal = rootStyle.getPropertyValue('--background').trim();
+      let isLight = isLightClass;
+      if (!isLight && bgVal.startsWith('#')) {
+        const hex = bgVal.replace('#', '');
+        if (hex.length >= 6) {
+          const r = parseInt(hex.slice(0, 2), 16);
+          const g = parseInt(hex.slice(2, 4), 16);
+          const b = parseInt(hex.slice(4, 6), 16);
+          isLight = (0.299 * r + 0.587 * g + 0.114 * b) > 150;
+        }
+      }
+      return isLight ? {
+        isLight: true,
+        floorBg: '#f4f6fa',
+        gridStroke: 'rgba(15, 23, 42, 0.08)',
+        tileHighlight: 'rgba(37, 99, 235, 0.16)',
+        deskTop: '#e2e8f0',
+        deskSide: '#cbd5e1',
+        deskLeg: '#64748b',
+        monitorFrame: '#1e293b',
+        wallGlass: 'rgba(56, 189, 248, 0.18)',
+        wallBorder: 'rgba(14, 116, 144, 0.55)',
+        tableTop: '#f8fafc',
+        tableSide: '#cbd5e1',
+        chairColor: '#475569',
+        textMain: '#0f172a',
+        textMuted: '#475569',
+        bubbleBg: 'rgba(255, 255, 255, 0.94)',
+        bubbleBorder: 'rgba(15, 23, 42, 0.16)',
+        shadow: 'rgba(15, 23, 42, 0.16)'
+      } : {
+        isLight: false,
+        floorBg: '#0b1120',
+        gridStroke: 'rgba(148, 163, 184, 0.10)',
+        tileHighlight: 'rgba(56, 189, 248, 0.22)',
+        deskTop: '#334155',
+        deskSide: '#1e293b',
+        deskLeg: '#0f172a',
+        monitorFrame: '#020617',
+        wallGlass: 'rgba(56, 189, 248, 0.13)',
+        wallBorder: 'rgba(56, 189, 248, 0.45)',
+        tableTop: '#1e293b',
+        tableSide: '#0f172a',
+        chairColor: '#475569',
+        textMain: '#f8fafc',
+        textMuted: '#94a3b8',
+        bubbleBg: 'rgba(15, 23, 42, 0.92)',
+        bubbleBorder: 'rgba(148, 163, 184, 0.30)',
+        shadow: 'rgba(0, 0, 0, 0.42)'
+      };
+    }
+
+    function isoProject(gx, gy, gz = 0, originX, originY, tw, th) {
+      return {
+        x: originX + (gx - gy) * (tw / 2),
+        y: originY + (gx + gy) * (th / 2) - gz
+      };
+    }
+
+    function drawIsoQuad(p1, p2, p3, p4, fill, stroke = null, lineWidth = 1) {
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.lineTo(p3.x, p3.y);
+      ctx.lineTo(p4.x, p4.y);
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
+    }
+
+    function drawIsoBox(gx, gy, w, d, h, topColor, leftColor, rightColor, originX, originY, tw, th, strokeColor = null) {
+      const b0 = isoProject(gx, gy, 0, originX, originY, tw, th);
+      const b1 = isoProject(gx + w, gy, 0, originX, originY, tw, th);
+      const b2 = isoProject(gx + w, gy + d, 0, originX, originY, tw, th);
+      const b3 = isoProject(gx, gy + d, 0, originX, originY, tw, th);
+
+      const t0 = isoProject(gx, gy, h, originX, originY, tw, th);
+      const t1 = isoProject(gx + w, gy, h, originX, originY, tw, th);
+      const t2 = isoProject(gx + w, gy + d, h, originX, originY, tw, th);
+      const t3 = isoProject(gx, gy + d, h, originX, originY, tw, th);
+
+      // Left face (gy + d)
+      drawIsoQuad(t3, t2, b2, b3, leftColor, strokeColor, 0.8);
+      // Right face (gx + w)
+      drawIsoQuad(t1, t2, b2, b1, rightColor, strokeColor, 0.8);
+      // Top face
+      drawIsoQuad(t0, t1, t2, t3, topColor, strokeColor, 0.8);
+    }
+
+    function drawDeskProp(actor, pal, originX, originY, tw, th, nowSec) {
+      const dx = actor.desk.x - 0.35;
+      const dy = actor.desk.y - 0.72;
+      // Desk surface
+      drawIsoBox(dx, dy, 1.05, 0.55, 16 * camera.zoom, pal.deskTop, pal.deskSide, pal.deskLeg, originX, originY, tw, th, pal.gridStroke);
+      // Glowing Monitor on desk
+      const mx = dx + 0.32;
+      const my = dy + 0.14;
+      const mBase = isoProject(mx, my, 16 * camera.zoom, originX, originY, tw, th);
+      const mW = 14 * camera.zoom;
+      const mH = 10 * camera.zoom;
+      ctx.fillStyle = pal.monitorFrame;
+      ctx.fillRect(mBase.x - mW / 2, mBase.y - mH - 3 * camera.zoom, mW, mH);
+      // Active screen glow
+      const pulse = 0.75 + 0.25 * Math.sin(nowSec * 4 + actor.walkPhase);
+      ctx.fillStyle = actor.deptColor;
+      ctx.globalAlpha = pulse;
+      ctx.fillRect(mBase.x - mW / 2 + 1.5, mBase.y - mH - 1.5 * camera.zoom, mW - 3, mH - 3);
+      ctx.globalAlpha = 1;
+    }
+
+    function drawServerRack(gx, gy, pal, originX, originY, tw, th, nowSec) {
+      drawIsoBox(gx, gy, 0.85, 0.75, 42 * camera.zoom, '#1e293b', '#0f172a', '#020617', originX, originY, tw, th, 'rgba(56,189,248,0.35)');
+      // Blinking server LEDs
+      for (let i = 0; i < 4; i++) {
+        const ledPos = isoProject(gx + 0.22, gy + 0.76, (10 + i * 7) * camera.zoom, originX, originY, tw, th);
+        const on = Math.sin(nowSec * 6 + i * 1.7) > 0;
+        ctx.beginPath();
+        ctx.arc(ledPos.x, ledPos.y, 2 * camera.zoom, 0, Math.PI * 2);
+        ctx.fillStyle = on ? '#22c55e' : '#38bdf8';
+        ctx.fill();
+      }
+    }
+
+    function drawPlantProp(gx, gy, originX, originY, tw, th) {
+      drawIsoBox(gx, gy, 0.42, 0.42, 11 * camera.zoom, '#9a3412', '#7c2d12', '#431407', originX, originY, tw, th);
+      const p = isoProject(gx + 0.21, gy + 0.21, 16 * camera.zoom, originX, originY, tw, th);
+      const r = 7 * camera.zoom;
+      ctx.fillStyle = '#15803d';
+      ctx.beginPath(); ctx.arc(p.x - r * 0.4, p.y, r * 0.75, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#16a34a';
+      ctx.beginPath(); ctx.arc(p.x + r * 0.4, p.y - r * 0.1, r * 0.7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath(); ctx.arc(p.x, p.y - r * 0.55, r * 0.75, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function drawChairProp(gx, gy, pal, originX, originY, tw, th, label = null) {
+      drawIsoBox(gx - 0.18, gy - 0.18, 0.38, 0.38, 9 * camera.zoom, pal.chairColor, '#334155', '#1e293b', originX, originY, tw, th);
+      if (label) {
+        const p = isoProject(gx, gy, 18 * camera.zoom, originX, originY, tw, th);
+        ctx.font = `600 ${Math.max(11, Math.round(11 * camera.zoom))}px system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText(label, p.x, p.y);
+      }
+    }
+
+    function drawCharacter25D(actor, pal, originX, originY, tw, th, nowSec) {
+      const z = camera.zoom;
+      const isSelected = actor.id === companyState.selectedCharId;
+      const base = isoProject(actor.x, actor.y, 0, originX, originY, tw, th);
+
+      // Selection ring on floor
+      if (isSelected) {
+        ctx.beginPath();
+        ctx.ellipse(base.x, base.y, 16 * z, 8.5 * z, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+
+      // Ground shadow
+      ctx.beginPath();
+      ctx.ellipse(base.x, base.y + 1, 10 * z, 5 * z, 0, 0, Math.PI * 2);
+      ctx.fillStyle = pal.shadow;
+      ctx.fill();
+
+      // Bounce/walk offset
+      const bob = actor.isMoving
+        ? Math.abs(Math.sin(actor.walkPhase * 2)) * 3.2 * z
+        : Math.sin(nowSec * 3 + actor.walkPhase) * 1.1 * z;
+      const legSwing = actor.isMoving ? Math.sin(actor.walkPhase * 2) * 3.5 * z : 0;
+
+      // Legs
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 3.2 * z;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(base.x - 3 * z, base.y - 11 * z - bob);
+      ctx.lineTo(base.x - 3.5 * z - legSwing, base.y - 1 * z);
+      ctx.moveTo(base.x + 3 * z, base.y - 11 * z - bob);
+      ctx.lineTo(base.x + 3.5 * z + legSwing, base.y - 1 * z);
+      ctx.stroke();
+
+      // Torso (department shirt)
+      const bodyY = base.y - 24 * z - bob;
+      ctx.fillStyle = actor.shirtColor;
+      ctx.beginPath();
+      ctx.roundRect(base.x - 7.5 * z, bodyY, 15 * z, 14 * z, 4 * z);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.22)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Arms typing/gesturing
+      const armOffset = actor.isMoving ? legSwing * 0.6 : Math.sin(nowSec * 8 + actor.walkPhase) * 1.5 * z;
+      ctx.strokeStyle = '#fcd34d';
+      ctx.lineWidth = 2.6 * z;
+      ctx.beginPath();
+      ctx.moveTo(base.x - 7.5 * z, bodyY + 3 * z);
+      ctx.lineTo(base.x - 10 * z, bodyY + 10 * z + armOffset);
+      ctx.moveTo(base.x + 7.5 * z, bodyY + 3 * z);
+      ctx.lineTo(base.x + 10 * z, bodyY + 10 * z - armOffset);
+      ctx.stroke();
+
+      // Head
+      const headY = bodyY - 6.5 * z;
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.arc(base.x, headY, 6.8 * z, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Hair cap
+      ctx.fillStyle = actor.hairColor;
+      ctx.beginPath();
+      ctx.arc(base.x, headY - 1.5 * z, 6.9 * z, Math.PI, Math.PI * 2);
+      ctx.fill();
+
+      // Glasses
+      if (actor.hasGlasses) {
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.2 * z;
+        ctx.strokeRect(base.x - 4.5 * z, headY - 1.5 * z, 3.6 * z, 2.5 * z);
+        ctx.strokeRect(base.x + 0.9 * z, headY - 1.5 * z, 3.6 * z, 2.5 * z);
+      }
+
+      // Head badge (Crown/Star for department heads)
+      if (actor.isHead) {
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(base.x + 7.5 * z, headY - 5 * z, 3.2 * z, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Alert '!' badge above PM ปอนด์ if questions remain unanswered
+      const pendingQuestions = Object.values(companyState.decisionsAnswered).filter(v => !v).length;
+      if (actor.id === 'pm-pond' && pendingQuestions > 0) {
+        const alertBounce = Math.sin(nowSec * 5) * 2.5 * z;
+        const ax = base.x;
+        const ay = headY - 19 * z + alertBounce;
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(ax, ay, 7 * z, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold ${Math.max(10, Math.round(10 * z))}px system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('!', ax, ay + 0.5);
+      }
+
+      // Nameplate & Progress bar
+      const labelY = headY - 12 * z;
+      ctx.textBaseline = 'alphabetic';
+      ctx.font = `600 12px system-ui, sans-serif`;
+      const nameText = actor.isHead ? `★ ${actor.name}` : actor.name;
+      const textW = ctx.measureText(nameText).width;
+      const pillW = Math.max(58, textW + 14);
+      const pillH = 20;
+
+      ctx.fillStyle = isSelected ? '#0284c7' : pal.bubbleBg;
+      ctx.strokeStyle = isSelected ? '#38bdf8' : actor.deptColor;
+      ctx.lineWidth = isSelected ? 1.8 : 1.1;
+      ctx.beginPath();
+      ctx.roundRect(base.x - pillW / 2, labelY - pillH, pillW, pillH, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = isSelected ? '#ffffff' : pal.textMain;
+      ctx.textAlign = 'center';
+      ctx.fillText(nameText, base.x, labelY - 6);
+
+      // Live Work Ticker Bubble (shown when toggle is on, or always for selected character)
+      if (companyState.showBubbles || isSelected) {
+        const ticker = actor.tickers[actor.tickerIndex % actor.tickers.length];
+        ctx.font = `500 11px system-ui, sans-serif`;
+        const twText = ctx.measureText(ticker).width;
+        const bw = Math.min(205, twText + 14);
+        const by = labelY - pillH - 22;
+        ctx.fillStyle = pal.bubbleBg;
+        ctx.strokeStyle = pal.bubbleBorder;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(base.x - bw / 2, by, bw, 18, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = pal.textMuted;
+        ctx.fillText(ticker, base.x, by + 13, bw - 8);
+      }
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(300, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawOfficeScene(nowMs) {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const nowSec = nowMs / 1000;
+      const pal = getThemePalette();
+
+      // Clear background
+      ctx.fillStyle = pal.floorBg;
+      ctx.fillRect(0, 0, rect.width, rect.height);
+
+      const autoFitScale = Math.min(rect.width / 760, rect.height / 470);
+      const scale = Math.max(0.55, Math.min(1.4, autoFitScale)) * camera.zoom;
+      const tw = BASE_TILE_W * scale;
+      const th = BASE_TILE_H * scale;
+      const originX = rect.width / 2 + camera.panX;
+      const originY = rect.height * 0.14 + camera.panY;
+
+      // 1. Draw Isometric Floor Grid & Color-coded Department Zones
+      for (let gx = 0; gx < GRID_W; gx++) {
+        for (let gy = 0; gy < GRID_H; gy++) {
+          const p0 = isoProject(gx, gy, 0, originX, originY, tw, th);
+          const p1 = isoProject(gx + 1, gy, 0, originX, originY, tw, th);
+          const p2 = isoProject(gx + 1, gy + 1, 0, originX, originY, tw, th);
+          const p3 = isoProject(gx, gy + 1, 0, originX, originY, tw, th);
+
+          let fill = pal.isLight ? '#eef2f6' : '#111827';
+          // Executive & PM Zone
+          if (gx <= 5 && gy <= 5) fill = pal.isLight ? 'rgba(217,119,6,0.10)' : 'rgba(217,119,6,0.12)';
+          // Engineering Zone
+          else if (gx >= 10 && gy <= 6) fill = pal.isLight ? 'rgba(37,99,235,0.10)' : 'rgba(37,99,235,0.12)';
+          // Finance Zone
+          else if (gx <= 5 && gy >= 8) fill = pal.isLight ? 'rgba(5,150,105,0.10)' : 'rgba(5,150,105,0.12)';
+          // Marketing Zone
+          else if (gx >= 10 && gy >= 8) fill = pal.isLight ? 'rgba(225,29,72,0.10)' : 'rgba(225,29,72,0.12)';
+          // Central Glass Meeting Room Floor
+          if (gx >= 6 && gx <= 9 && gy >= 5 && gy <= 8) {
+            fill = pal.isLight ? 'rgba(14,165,233,0.16)' : 'rgba(14,165,233,0.18)';
+          }
+
+          drawIsoQuad(p0, p1, p2, p3, fill, pal.gridStroke, 0.8);
+        }
+      }
+
+      // Zone Titles on Floor
+      const zoneLabels = [
+        { gx: 2.5, gy: 0.4, text: 'EXECUTIVE & PM', color: '#d97706' },
+        { gx: 12.8, gy: 0.4, text: 'ENGINEERING & DB', color: '#3b82f6' },
+        { gx: 2.5, gy: 13.5, text: 'FINANCE & TAX', color: '#10b981' },
+        { gx: 12.8, gy: 13.5, text: 'MARKETING & CRM', color: '#f43f5e' },
+        { gx: 7.9, gy: 4.55, text: 'MEETING ROOM (ห้องประชุม)', color: '#0ea5e9' }
+      ];
+      ctx.font = '700 12px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      for (const zl of zoneLabels) {
+        const zp = isoProject(zl.gx, zl.gy, 0, originX, originY, tw, th);
+        ctx.fillStyle = zl.color;
+        ctx.fillText(zl.text, zp.x, zp.y);
+      }
+
+      // 2. Back Glass Walls of Meeting Room (gx: 5.8..9.9, gy: 4.8..8.9)
+      const mrH = 34 * scale;
+      const mTL = isoProject(5.8, 4.8, 0, originX, originY, tw, th);
+      const mTR = isoProject(9.9, 4.8, 0, originX, originY, tw, th);
+      const mBL = isoProject(5.8, 8.9, 0, originX, originY, tw, th);
+      const mTLtop = isoProject(5.8, 4.8, mrH, originX, originY, tw, th);
+      const mTRtop = isoProject(9.9, 4.8, mrH, originX, originY, tw, th);
+      const mBLtop = isoProject(5.8, 8.9, mrH, originX, originY, tw, th);
+
+      drawIsoQuad(mTLtop, mTRtop, mTR, mTL, pal.wallGlass, pal.wallBorder, 1.3);
+      drawIsoQuad(mTLtop, mBLtop, mBL, mTL, pal.wallGlass, pal.wallBorder, 1.3);
+
+      // 3. Depth-sorted 3D Props & Characters (Painter's Algorithm)
+      const renderables = [];
+
+      // Desks for all 12 characters
+      for (const actor of charActors) {
+        renderables.push({
+          depth: actor.desk.x + actor.desk.y - 0.65,
+          draw: () => drawDeskProp(actor, pal, originX, originY, tw, th, nowSec)
+        });
+        renderables.push({
+          depth: actor.x + actor.y + 0.05,
+          draw: () => drawCharacter25D(actor, pal, originX, originY, tw, th, nowSec)
+        });
+      }
+
+      // Meeting Room Conference Table & Chairs
+      renderables.push({
+        depth: 7.7 + 6.8,
+        draw: () => {
+          drawIsoBox(6.85, 6.25, 1.75, 1.15, 14 * scale, pal.tableTop, pal.tableSide, pal.deskLeg, originX, originY, tw, th, pal.wallBorder);
+          // Blueprint glow on conference table
+          const tp0 = isoProject(7.1, 6.5, 14.5 * scale, originX, originY, tw, th);
+          const tp1 = isoProject(8.35, 6.5, 14.5 * scale, originX, originY, tw, th);
+          const tp2 = isoProject(8.35, 7.15, 14.5 * scale, originX, originY, tw, th);
+          const tp3 = isoProject(7.1, 7.15, 14.5 * scale, originX, originY, tw, th);
+          drawIsoQuad(tp0, tp1, tp2, tp3, 'rgba(14,165,233,0.35)', 'rgba(56,189,248,0.8)', 1);
+        }
+      });
+
+      // Owner Chair + 6 Head Meeting Chairs
+      renderables.push({
+        depth: 7.7 + 5.2,
+        draw: () => drawChairProp(7.7, 5.3, pal, originX, originY, tw, th, '👑 บอส (คุณ)')
+      });
+      for (const c of charActors.filter(a => a.isHead && a.meetingSeat)) {
+        renderables.push({
+          depth: c.meetingSeat.x + c.meetingSeat.y - 0.1,
+          draw: () => drawChairProp(c.meetingSeat.x, c.meetingSeat.y, pal, originX, originY, tw, th)
+        });
+      }
+
+      // Server Racks & Plants
+      renderables.push({ depth: 15.1 + 0.8, draw: () => drawServerRack(14.9, 0.5, pal, originX, originY, tw, th, nowSec) });
+      renderables.push({ depth: 15.1 + 1.9, draw: () => drawServerRack(14.9, 1.6, pal, originX, originY, tw, th, nowSec) });
+      renderables.push({ depth: 0.5 + 0.5, draw: () => drawPlantProp(0.4, 0.4, originX, originY, tw, th) });
+      renderables.push({ depth: 0.5 + 12.6, draw: () => drawPlantProp(0.4, 12.4, originX, originY, tw, th) });
+      renderables.push({ depth: 15.0 + 12.6, draw: () => drawPlantProp(14.8, 12.4, originX, originY, tw, th) });
+
+      renderables.sort((a, b) => a.depth - b.depth);
+      for (const item of renderables) item.draw();
+
+      // 4. Front Semi-Transparent Glass Walls (with open entrance doorway on bottom-right)
+      const mBR = isoProject(9.9, 8.9, 0, originX, originY, tw, th);
+      const mBRtop = isoProject(9.9, 8.9, mrH, originX, originY, tw, th);
+      const doorA = isoProject(8.2, 8.9, 0, originX, originY, tw, th);
+      const doorAtop = isoProject(8.2, 8.9, mrH, originX, originY, tw, th);
+
+      drawIsoQuad(mBLtop, doorAtop, doorA, mBL, 'rgba(56,189,248,0.08)', pal.wallBorder, 1.1);
+      drawIsoQuad(mTRtop, mBRtop, mBR, mTR, 'rgba(56,189,248,0.08)', pal.wallBorder, 1.1);
+    }
+
+    // Update character positions smoothly every frame
+    let lastFrameTime = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      for (const actor of charActors) {
+        const dx = actor.targetX - actor.x;
+        const dy = actor.targetY - actor.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 0.04) {
+          const speed = 3.2; // grid tiles per second
+          const step = Math.min(dist, speed * dt);
+          actor.x += (dx / dist) * step;
+          actor.y += (dy / dist) * step;
+          actor.isMoving = true;
+          actor.walkPhase += dt * 7;
+        } else {
+          actor.x = actor.targetX;
+          actor.y = actor.targetY;
+          actor.isMoving = false;
+        }
+      }
+
+      drawOfficeScene(now);
+      requestAnimationFrame(tick);
+    }
+
+    // Rotate live work tickers every 4 seconds
+    setInterval(() => {
+      for (const actor of charActors) {
+        actor.tickerIndex = (actor.tickerIndex + 1) % actor.tickers.length;
+      }
+    }, 4000);
+
+    // Canvas Hit-testing & Pan/Drag
+    canvas.addEventListener('mousedown', (e) => {
+      camera.dragging = true;
+      camera.dragMoved = false;
+      camera.lastX = e.clientX;
+      camera.lastY = e.clientY;
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!camera.dragging) return;
+      const dx = e.clientX - camera.lastX;
+      const dy = e.clientY - camera.lastY;
+      if (Math.hypot(dx, dy) > 4) camera.dragMoved = true;
+      camera.panX += dx;
+      camera.panY += dy;
+      camera.lastX = e.clientX;
+      camera.lastY = e.clientY;
+    });
+    window.addEventListener('mouseup', (e) => {
+      if (!camera.dragging) return;
+      const wasDrag = camera.dragMoved;
+      camera.dragging = false;
+      if (!wasDrag && e.target === canvas) {
+        handleCanvasClick(e.clientX, e.clientY);
+      }
+    });
+
+    function handleCanvasClick(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const clickX = clientX - rect.left;
+      const clickY = clientY - rect.top;
+      const autoFitScale = Math.min(rect.width / 760, rect.height / 470);
+      const scale = Math.max(0.55, Math.min(1.4, autoFitScale)) * camera.zoom;
+      const tw = BASE_TILE_W * scale;
+      const th = BASE_TILE_H * scale;
+      const originX = rect.width / 2 + camera.panX;
+      const originY = rect.height * 0.14 + camera.panY;
+
+      let bestChar = null;
+      let bestDist = 36 * scale;
+      for (const actor of charActors) {
+        const p = isoProject(actor.x, actor.y, 18 * scale, originX, originY, tw, th);
+        const d = Math.hypot(clickX - p.x, clickY - p.y);
+        if (d < bestDist) {
+          bestDist = d;
+          bestChar = actor;
+        }
+      }
+
+      if (bestChar) {
+        companyState.selectedCharId = bestChar.id;
+        setActiveMode('inspector');
+        renderAll();
+        return;
+      }
+
+      // Check if clicked inside central meeting room table
+      const mrCenter = isoProject(7.7, 6.8, 10 * scale, originX, originY, tw, th);
+      if (Math.hypot(clickX - mrCenter.x, clickY - mrCenter.y) < 55 * scale) {
+        setActiveMode('meeting');
+        renderAll();
+      }
+    }
+
+    // =========================================================================
+    // 4. MEETING SUMMONING & DYNAMIC LOGGING
+    // =========================================================================
+    function addActivity(actor, dept, text) {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      companyState.activityLog.unshift({ time: `${hh}:${mm}:${ss}`, actor, dept, text });
+      if (companyState.activityLog.length > 24) companyState.activityLog.pop();
+    }
+
+    function toggleMeetingSummon(forceState = null) {
+      companyState.meetingActive = forceState !== null ? forceState : !companyState.meetingActive;
+      for (const actor of charActors) {
+        if (actor.isHead && actor.meetingSeat && companyState.summonedHeadIds.includes(actor.id)) {
+          if (companyState.meetingActive) {
+            actor.targetX = actor.meetingSeat.x;
+            actor.targetY = actor.meetingSeat.y;
+          } else {
+            actor.targetX = actor.desk.x;
+            actor.targetY = actor.desk.y;
+          }
+        } else {
+          actor.targetX = actor.desk.x;
+          actor.targetY = actor.desk.y;
+        }
+      }
+
+      if (companyState.meetingActive) {
+        setActiveMode('meeting');
+        addActivity('PM ปอนด์', 'PM', 'เรียกหัวหน้าทั้ง 6 ทีมเดินเข้าห้องประชุมกระจกกลางแล้ว');
+      } else {
+        addActivity('PM ปอนด์', 'PM', 'จบการประชุม ทีมเฮดเดินกลับไปปฏิบัติงานที่โต๊ะ');
+      }
+      renderAll();
+    }
+
+    function toggleHeadAttendance(headId) {
+      const idx = companyState.summonedHeadIds.indexOf(headId);
+      if (idx >= 0) {
+        if (companyState.summonedHeadIds.length > 1) companyState.summonedHeadIds.splice(idx, 1);
+      } else {
+        companyState.summonedHeadIds.push(headId);
+      }
+      if (companyState.meetingActive) {
+        for (const actor of charActors) {
+          if (actor.isHead && actor.meetingSeat && companyState.summonedHeadIds.includes(actor.id)) {
+            actor.targetX = actor.meetingSeat.x;
+            actor.targetY = actor.meetingSeat.y;
+          } else {
+            actor.targetX = actor.desk.x;
+            actor.targetY = actor.desk.y;
+          }
+        }
+      }
+      renderAll();
+    }
+
+    function setActiveMode(mode) {
+      companyState.activeMode = mode;
+      if (mode === 'meeting' && !companyState.meetingActive) {
+        // Automatically walk heads to meeting room when entering meeting mode
+        companyState.meetingActive = true;
+        for (const actor of charActors) {
+          if (actor.isHead && actor.meetingSeat && companyState.summonedHeadIds.includes(actor.id)) {
+            actor.targetX = actor.meetingSeat.x;
+            actor.targetY = actor.meetingSeat.y;
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. LIVE DOMAIN CHECKER (Cloudflare DoH + RDAP) FOR STOREFRONT & BOLT INSPECTOR
+    // =========================================================================
+    async function checkLiveDomainAvailability(fullDomain) {
+      const clean = fullDomain.trim().toLowerCase();
+      // 0. Try our own Vercel Serverless Function (/api/check) first when hosted on Vercel
+      try {
+        const apiResp = await fetch(`/api/check?domain=${encodeURIComponent(clean)}`);
+        const ctype = apiResp.headers.get('content-type') || '';
+        if (apiResp.ok && ctype.includes('application/json')) {
+          const apiData = await apiResp.json();
+          if (typeof apiData.available === 'boolean') {
+            return {
+              domain: clean,
+              available: apiData.available,
+              source: apiData.source || 'Vercel /api/check (Live)',
+              detail: apiData.detail || (apiData.available ? 'ว่าง — จดทะเบียนได้ทันที' : 'มีผู้จดทะเบียนแล้ว')
+            };
+          }
+        }
+      } catch (_) {}
+
+      // Try Cloudflare DNS-over-HTTPS next (fast, reliable CORS JSON)
+      try {
+        const resp = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(clean)}&type=NS`, {
+          headers: { 'Accept': 'application/dns-json' }
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          const hasAnswer = Array.isArray(data.Answer) && data.Answer.length > 0;
+          // Status 3 = NXDOMAIN (no DNS zone -> likely available)
+          const available = data.Status === 3 && !hasAnswer;
+          return {
+            domain: clean,
+            available,
+            source: 'Cloudflare DoH (Live)',
+            detail: available ? 'ว่าง — จดทะเบียนได้ทันที' : 'มีผู้จดทะเบียนแล้ว (พบ DNS Zone)'
+          };
+        }
+      } catch (_) {}
+
+      // Fallback RDAP
+      try {
+        const r = await fetch(`https://rdap.org/domain/${encodeURIComponent(clean)}`);
+        if (r.status === 404) {
+          return { domain: clean, available: true, source: 'RDAP (Live)', detail: 'ว่าง — จดทะเบียนได้ทันที' };
+        }
+        return { domain: clean, available: false, source: 'RDAP (Live)', detail: 'มีผู้จดทะเบียนแล้ว' };
+      } catch (_) {
+        // Offline / blocked fallback heuristic
+        const knownTaken = companyState.registeredDomains.some(d => d.domain === clean) ||
+          ['google.com', 'facebook.com', 'apple.com', 'pttect.com'].includes(clean);
+        return {
+          domain: clean,
+          available: !knownTaken,
+          source: 'Local Registry Cache',
+          detail: !knownTaken ? 'ว่าง (ตรวจสอบจากแคชจำลอง)' : 'มีผู้จดแล้ว'
+        };
+      }
+    }
+
+    // =========================================================================
+    // 6. RENDER UI PANELS (KPIs, Roster, Inspector, Meeting, Storefront, Feed)
+    // =========================================================================
+    function renderKPIs() {
+      const snap = getPricingSnapshot();
+      document.getElementById('kpi-registrar').textContent = snap.isOp
+        ? 'Openprovider (ราคาทุนโรงงาน $10.44)'
+        : 'ResellerClub Prepaid ($11.20)';
+      document.getElementById('kpi-price').textContent = `${snap.wholesaleThb}฿ → ${snap.retailCom}฿/ปี`;
+      const marginEl = document.getElementById('kpi-margin');
+      marginEl.textContent = `${snap.netProfit >= 0 ? '+' : ''}${snap.netProfit.toFixed(2)} ฿ / โดเมน`;
+      marginEl.className = `text-xs sm:text-sm font-semibold mt-0.5 tabular-nums ${snap.netProfit >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]'}`;
+
+      const answeredCount = Object.values(companyState.decisionsAnswered).filter(Boolean).length;
+      const pendingCount = 4 - answeredCount;
+      const badgeEl = document.getElementById('pm-pending-count');
+      badgeEl.textContent = String(pendingCount);
+      badgeEl.style.display = pendingCount > 0 ? 'inline-block' : 'none';
+
+      const pct = 72 + answeredCount * 7;
+      document.getElementById('kpi-sprint-bar').style.width = `${pct}%`;
+      document.getElementById('kpi-sprint-pct').textContent = `${pct}%`;
+
+      document.getElementById('btn-summon-label').textContent = companyState.meetingActive
+        ? 'ปิดประชุม (ส่งทีมกลับโต๊ะ)'
+        : 'เรียกเฮดทุกทีมเข้าห้องประชุม';
+      const floorPill = document.getElementById('meeting-floor-pill');
+      floorPill.classList.toggle('hidden', !companyState.meetingActive);
+    }
+
+    function renderRosterStrip() {
+      const el = document.getElementById('roster-strip');
+      el.innerHTML = charActors.map(c => {
+        const active = c.id === companyState.selectedCharId && companyState.activeMode === 'inspector';
+        return `
+          <button type="button" data-select-char="${c.id}"
+            class="shrink-0 px-2.5 py-1.5 rounded-lg text-xs border transition cursor-pointer flex items-center gap-1.5 ${
+              active
+                ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent font-semibold'
+                : 'bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:opacity-80'
+            }">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background:${c.deptColor}"></span>
+            <span>${c.isHead ? '★ ' : ''}${c.name}</span>
+          </button>
+        `;
+      }).join('');
+
+      el.querySelectorAll('[data-select-char]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          companyState.selectedCharId = btn.dataset.selectChar;
+          setActiveMode('inspector');
+          renderAll();
+        });
+      });
+    }
+
+    function renderModeTabs() {
+      document.querySelectorAll('.mode-tab').forEach(btn => {
+        const isActive = btn.dataset.mode === companyState.activeMode;
+        btn.className = `mode-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+          isActive
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 'bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)] hover:text-[var(--foreground)]'
+        }`;
+      });
+      document.getElementById('panel-inspector').classList.toggle('hidden', companyState.activeMode !== 'inspector');
+      document.getElementById('panel-meeting').classList.toggle('hidden', companyState.activeMode !== 'meeting');
+      document.getElementById('panel-storefront').classList.toggle('hidden', companyState.activeMode !== 'storefront');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderInspector() {
+      const container = document.getElementById('panel-inspector');
+      const actor = charActors.find(c => c.id === companyState.selectedCharId) || charActors[0];
+      const snap = getPricingSnapshot();
+
+      let deliverableHtml = '';
+
+      if (actor.id === 'pixel') {
+        deliverableHtml = `
+          <div class="space-y-2.5">
+            <div class="text-xs font-semibold flex items-center justify-between">
+              <span>Live Frontend Code (Next.js / Tailwind Component)</span>
+              <button type="button" id="ins-open-store" class="px-2 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs cursor-pointer">เปิดหน้าร้านจริง ↗</button>
+            </div>
+            <pre class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs overflow-x-auto custom-scroll">${escapeHtml(`<DomainSearchCard
+  provider="${companyState.registrar}"
+  comPriceTHB={${snap.retailCom}}
+  promoBundleTHB={${snap.promoCom}}
+  freeWhoisPrivacy={true}
+  paymentMethods={${companyState.paymentFlow === 'promptpay_wht' ? '["promptpay", "wht_transfer"]' : '["promptpay", "card"]'}}
+/>`)}</pre>
+            <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-2">
+              <div class="text-xs text-[var(--muted-foreground)]">UI Preview ที่ Pixel กำลังสร้าง:</div>
+              <div class="flex gap-2">
+                <input type="text" readonly value="myclinic.com — ว่าง จดได้ทันที!" class="flex-1 px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs" />
+                <span class="px-2.5 py-1.5 rounded bg-[var(--success)] text-white text-xs font-semibold tabular-nums">${snap.retailCom}฿/ปี</span>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (actor.id === 'bolt') {
+        const endpoint = snap.isOp ? 'https://api.openprovider.eu/v1beta/domains' : 'https://httpapi.com/api/domains/register.json';
+        deliverableHtml = `
+          <div class="space-y-2.5">
+            <div class="text-xs font-semibold flex items-center justify-between">
+              <span>Backend FastAPI (backend/domain_service.py)</span>
+              <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-xs">${snap.isOp ? 'Openprovider API' : 'ResellerClub API'}</span>
+            </div>
+            <pre class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs overflow-x-auto custom-scroll">${escapeHtml(`@app.post("/api/webhooks/promptpay")
+async def on_payment_paid(payload: Webhook):
+    # Provision via ${snap.isOp ? 'Openprovider At-Cost' : 'ResellerClub'}
+    res = await client.post("${endpoint}", json={
+        "domain": payload.domain_name,
+        "is_private_whois_enabled": True,
+        "nameservers": ["ns1.pttect-dns.net", "ns2.pttect-dns.net"]
+    })
+    return {"status": "active", "dns": "provisioned"}`)}</pre>
+            <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-2">
+              <div class="text-xs font-semibold">ทดสอบยิงเช็คโดเมนจริงผ่าน Cloudflare DoH / RDAP:</div>
+              <div class="flex gap-2">
+                <input id="bolt-test-input" type="text" value="pttect-test-999.com" class="flex-1 px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs" />
+                <button id="bolt-test-btn" type="button" class="px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">Test API</button>
+              </div>
+              <pre id="bolt-test-output" class="text-xs text-[var(--muted-foreground)] overflow-x-auto">กดปุ่ม Test API เพื่อดู Response จริง</pre>
+            </div>
+          </div>
+        `;
+      } else if (actor.id === 'archi') {
+        deliverableHtml = `
+          <div class="space-y-2.5">
+            <div class="text-xs font-semibold">PostgreSQL Schema (database/schema.sql)</div>
+            <pre class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs overflow-x-auto custom-scroll">${escapeHtml(`CREATE TABLE domains (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  domain_name VARCHAR(255) UNIQUE NOT NULL,
+  tld VARCHAR(32) REFERENCES tld_pricing_catalog(tld),
+  provider_domain_id VARCHAR(128),
+  whois_privacy BOOLEAN DEFAULT TRUE,
+  nameservers JSONB NOT NULL,
+  expires_at TIMESTAMPTZ
+);`)}</pre>
+            <div class="text-xs font-semibold">ข้อมูลในตาราง <code class="font-mono">domains</code> ปัจจุบัน (${companyState.registeredDomains.length} รายการ):</div>
+            <div class="overflow-x-auto border border-[var(--border)] rounded-lg">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-[var(--background)] text-[var(--muted-foreground)]">
+                  <tr><th class="p-2">Domain</th><th class="p-2">Provider ID</th><th class="p-2">Status</th></tr>
+                </thead>
+                <tbody>
+                  ${companyState.registeredDomains.map(d => `
+                    <tr class="border-t border-[var(--border)]">
+                      <td class="p-2 font-medium">${escapeHtml(d.domain)}</td>
+                      <td class="p-2 font-mono">${escapeHtml(d.providerId)}</td>
+                      <td class="p-2"><span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--success)]">${escapeHtml(d.status)}</span></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (actor.id === 'fin') {
+        deliverableHtml = `
+          <div class="space-y-2.5">
+            <div class="text-xs font-semibold">เครื่องคำนวณต้นทุน-กำไรแบบ Real-time (THB)</div>
+            <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-2.5">
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <label class="space-y-1">
+                  <span class="text-[var(--muted-foreground)] block">เรทเงิน USD/THB: <strong class="tabular-nums">${companyState.fxRate}</strong></span>
+                  <input id="fin-fx-range" type="range" min="32" max="38" step="0.5" value="${companyState.fxRate}" class="w-full accent-[var(--primary)]" />
+                </label>
+                <label class="space-y-1">
+                  <span class="text-[var(--muted-foreground)] block">ราคาขาย .com: <strong class="tabular-nums">${snap.retailCom} ฿</strong></span>
+                  <input id="fin-price-range" type="range" min="350" max="650" step="10" value="${snap.retailCom}" class="w-full accent-[var(--primary)]" />
+                </label>
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--border)] text-xs tabular-nums">
+                <div>ต้นทุน Registrar: <strong>${snap.wholesaleThb} ฿</strong></div>
+                <div>ค่าธรรมเนียม QR (1.65%): <strong>${snap.gatewayFee} ฿</strong></div>
+                <div>VAT 7% (เก็บเพิ่มจากลูกค้า): <strong>${snap.vat} ฿</strong></div>
+                <div>กำไรสุทธิ/โดเมน: <strong class="${snap.netProfit >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${snap.netProfit.toFixed(2)} ฿</strong></div>
+              </div>
+              <div class="text-xs text-[var(--muted-foreground)]">
+                ${snap.isOp
+                  ? `Openprovider มีค่ารายเดือน ~${snap.monthlySaasFee}฿ → ขายแค่ <strong>${snap.breakEvenCount || '-'} โดเมน/เดือน</strong> ก็คุ้มค่าสมาชิกแล้วครับ`
+                  : 'ResellerClub ไม่มีค่ารายเดือน แต่ต้นทุนต่อโดเมนสูงกว่า Openprovider ~26฿'}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (actor.id === 'nova') {
+        deliverableHtml = `
+          <div class="space-y-2.5">
+            <div class="text-xs font-semibold">ตารางเทียบราคาคู่แข่งที่ Nova ใช้วางตำแหน่งตลาด</div>
+            <div class="overflow-x-auto border border-[var(--border)] rounded-lg">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-[var(--background)] text-[var(--muted-foreground)]">
+                  <tr><th class="p-2">ผู้ให้บริการ</th><th class="p-2">.com ปีแรก</th><th class="p-2">ต่ออายุ</th><th class="p-2">WHOIS</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="border-t border-[var(--border)] bg-[var(--secondary)]/40 font-semibold">
+                    <td class="p-2">เรา (PT Domain)</td><td class="p-2 tabular-nums">${snap.retailCom}฿ (หรือ 99฿ พ่วงเว็บ)</td><td class="p-2 tabular-nums">429฿</td><td class="p-2 text-[var(--success)]">ฟรี</td>
+                  </tr>
+                  <tr class="border-t border-[var(--border)]"><td class="p-2">GoDaddy TH</td><td class="p-2">499–599฿</td><td class="p-2">750฿</td><td class="p-2">เสียเพิ่ม</td></tr>
+                  <tr class="border-t border-[var(--border)]"><td class="p-2">HostAtom / Z.com</td><td class="p-2">420–550฿</td><td class="p-2">550฿</td><td class="p-2">150฿+/ปี</td></tr>
+                  <tr class="border-t border-[var(--border)]"><td class="p-2">Namecheap</td><td class="p-2">~410฿</td><td class="p-2">~580฿</td><td class="p-2">ฟรี (ไม่มี QR)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
+              <strong>พาดหัวแคมเปญแนะนำ:</strong> "จดโดเมน .com แท้ ${snap.retailCom} บาท/ปี — จ่าย PromptPay จบใน 1 นาที แถมฟรี WHOIS Privacy + ตั้งค่า DNS ภาษาไทย"
+            </div>
+          </div>
+        `;
+      } else if (actor.id === 'pm-pond') {
+        const pendingCount = Object.values(companyState.decisionsAnswered).filter(v => !v).length;
+        deliverableHtml = `
+          <div class="space-y-2.5">
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-2">
+              <div class="text-xs font-semibold">สถานะจาก PM ปอนด์:</div>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                ${pendingCount > 0
+                  ? `บอสครับ ตอนนี้ทุกแผนกทำโครงสร้างมารอแล้ว เหลือคำถามที่ต้องให้บอสเคาะ <strong>${pendingCount} ข้อ</strong> กดเข้าห้องประชุมเพื่อตอบและสั่งงานทั้งบริษัทได้เลยครับ!`
+                  : 'บอสตอบครบทั้ง 4 ข้อแล้ว! ทุกแผนกกำลังซิงค์สเปกจริงและพร้อมเปิดหน้าร้านขายโดเมนแล้วครับ'}
+              </p>
+              <button id="pm-go-meeting-btn" type="button" class="w-full py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">
+                เข้าห้องประชุมคุยกับ PM ปอนด์และเฮดทุกทีม →
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        deliverableHtml = `
+          <div class="space-y-2">
+            <div class="text-xs font-semibold">รายการงานจริงที่กำลังทำ:</div>
+            <ul class="space-y-1.5 text-xs">
+              ${actor.tickers.map(t => `
+                <li class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)] flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full shrink-0" style="background:${actor.deptColor}"></span>
+                  <span>${escapeHtml(t)}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="flex items-start justify-between gap-3 pb-3 border-b border-[var(--border)]">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0" style="background:${actor.deptColor}">
+              ${actor.name.slice(0, 2)}
+            </div>
+            <div>
+              <div class="text-sm font-bold flex items-center gap-1.5">
+                <span>${actor.name}</span>
+                ${actor.isHead ? '<span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-xs font-medium">Head</span>' : ''}
+              </div>
+              <div class="text-xs text-[var(--muted-foreground)]">${actor.role} • แผนก${actor.dept}</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs font-semibold tabular-nums">${actor.progress}%</div>
+            <div class="text-xs text-[var(--muted-foreground)]">${actor.isMoving ? 'กำลังเดิน...' : (companyState.meetingActive && actor.isHead ? 'อยู่ในห้องประชุม' : 'กำลังทำงานที่โต๊ะ')}</div>
+          </div>
+        </div>
+
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
+          <span class="font-semibold">ภารกิจปัจจุบัน:</span> ${escapeHtml(actor.currentTask)}
+        </div>
+
+        ${deliverableHtml}
+      `;
+
+      // Bind inspector dynamic events
+      const openStoreBtn = document.getElementById('ins-open-store');
+      if (openStoreBtn) openStoreBtn.addEventListener('click', () => { setActiveMode('storefront'); renderAll(); });
+
+      const pmMeetingBtn = document.getElementById('pm-go-meeting-btn');
+      if (pmMeetingBtn) pmMeetingBtn.addEventListener('click', () => { toggleMeetingSummon(true); });
+
+      const boltBtn = document.getElementById('bolt-test-btn');
+      if (boltBtn) {
+        boltBtn.addEventListener('click', async () => {
+          const inp = document.getElementById('bolt-test-input').value.trim();
+          const out = document.getElementById('bolt-test-output');
+          out.textContent = `กำลังเรียก Cloudflare DoH + RDAP สำหรับ ${inp}...`;
+          const res = await checkLiveDomainAvailability(inp);
+          out.textContent = JSON.stringify(res, null, 2);
+          addActivity('Bolt', 'Backend', `ทดสอบเช็คโดเมนจริง ${res.domain} → ${res.available ? 'ว่าง' : 'ไม่ว่าง'}`);
+          renderActivityFeed();
+        });
+      }
+
+      const fxRange = document.getElementById('fin-fx-range');
+      if (fxRange) {
+        fxRange.addEventListener('input', (e) => {
+          companyState.fxRate = parseFloat(e.target.value);
+          renderKPIs();
+          renderInspector();
+        });
+      }
+      const priceRange = document.getElementById('fin-price-range');
+      if (priceRange) {
+        priceRange.addEventListener('input', (e) => {
+          companyState.customComRetail = parseInt(e.target.value, 10);
+          renderKPIs();
+          renderInspector();
+        });
+      }
+    }
+
+    function renderMeetingRoom() {
+      const container = document.getElementById('panel-meeting');
+      const heads = charActors.filter(c => c.isHead);
+      const snap = getPricingSnapshot();
+
+      container.innerHTML = `
+        <div class="space-y-3">
+          <!-- Attendance Chips -->
+          <div>
+            <div class="text-xs font-semibold mb-1.5 flex items-center justify-between">
+              <span>หัวหน้าทีมที่ถูกเรียกเข้าห้องประชุม (คลิกเพื่อเรียก/ส่งกลับโต๊ะ):</span>
+              <span class="text-[var(--muted-foreground)] tabular-nums">${companyState.summonedHeadIds.length}/6 คน</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${heads.map(h => {
+                const present = companyState.summonedHeadIds.includes(h.id);
+                return `
+                  <button type="button" data-toggle-head="${h.id}"
+                    class="px-2 py-1 rounded-md text-xs border cursor-pointer flex items-center gap-1 ${
+                      present
+                        ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent font-medium'
+                        : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)]'
+                    }">
+                    <span>${present ? '✓' : '+'}</span>
+                    <span>${h.name}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- PM Pond's 4 Owner Decision Questions -->
+          <div class="space-y-2.5">
+            <div class="text-xs font-bold flex items-center gap-1.5">
+              <span>📋</span>
+              <span>คำถามจาก PM ปอนด์ ถึงบอส (คลิกเลือกแล้วทุกทีมจะอัปเดตงานจริงทันที)</span>
+            </div>
+
+            <!-- Question 1: Registrar SaaS -->
+            <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-1.5">
+              <div class="text-xs font-semibold flex items-center justify-between">
+                <span>1. เลือก SaaS จดโดเมนแทน ICANN (Backend + Finance)</span>
+                <span class="text-xs ${companyState.decisionsAnswered.registrar ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">${companyState.decisionsAnswered.registrar ? '✓ อนุมัติแล้ว' : 'รอตัดสินใจ'}</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                <button type="button" data-decide="registrar:openprovider" class="text-left p-2 rounded border text-xs cursor-pointer ${companyState.registrar === 'openprovider' ? 'border-[var(--primary)] bg-[var(--card)] font-semibold' : 'border-[var(--border)] opacity-80'}">
+                  Openprovider Membership<br/><span class="text-[var(--muted-foreground)] font-normal">ทุนราคาโรงงาน $10.44 (~360฿)</span>
+                </button>
+                <button type="button" data-decide="registrar:resellerclub" class="text-left p-2 rounded border text-xs cursor-pointer ${companyState.registrar === 'resellerclub' ? 'border-[var(--primary)] bg-[var(--card)] font-semibold' : 'border-[var(--border)] opacity-80'}">
+                  ResellerClub Prepaid<br/><span class="text-[var(--muted-foreground)] font-normal">ไม่มีรายเดือน เติมเครดิต ~386฿</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Question 2: Pricing Strategy -->
+            <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-1.5">
+              <div class="text-xs font-semibold flex items-center justify-between">
+                <span>2. กลยุทธ์ตั้งราคาขาย .com (Marketing + Finance)</span>
+                <span class="text-xs ${companyState.decisionsAnswered.pricing ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">${companyState.decisionsAnswered.pricing ? '✓ อนุมัติแล้ว' : 'รอตัดสินใจ'}</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                <button type="button" data-decide="pricing:low_price" class="text-left p-2 rounded border text-xs cursor-pointer ${companyState.pricingStrategy === 'low_price' ? 'border-[var(--primary)] bg-[var(--card)] font-semibold' : 'border-[var(--border)] opacity-80'}">
+                  399฿/ปี<br/><span class="text-[var(--muted-foreground)] font-normal">ถูกกว่าเจ้าอื่นชัดเจน</span>
+                </button>
+                <button type="button" data-decide="pricing:bundle_99" class="text-left p-2 rounded border text-xs cursor-pointer ${companyState.pricingStrategy === 'bundle_99' ? 'border-[var(--primary)] bg-[var(--card)] font-semibold' : 'border-[var(--border)] opacity-80'}">
+                  99฿ พ่วงทำเว็บ<br/><span class="text-[var(--muted-foreground)] font-normal">ขายปลีก 429฿/ปี</span>
+                </button>
+                <button type="button" data-decide="pricing:premium_dns" class="text-left p-2 rounded border text-xs cursor-pointer ${companyState.pricingStrategy === 'premium_dns' ? 'border-[var(--primary)] bg-[var(--card)] font-semibold' : 'border-[var(--border)] opacity-80'}">
+                  450฿ + DNS<br/><span class="text-[var(--muted-foreground)] font-normal">กำไรสูง ~81฿/ใบ</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Question 3: Payment & Tax -->
+            <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-1.5">
+              <div class="text-xs font-semibold flex items-center justify-between">
+                <span>3. ระบบจ่ายเงิน &amp; ภาษี (Finance + Mint)</span>
+                <span class="text-xs ${companyState.decisionsAnswered.payment ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">${companyState.decisionsAnswered.payment ? '✓ อนุมัติแล้ว' : 'รอตัดสินใจ'}</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                <button type="button" data-decide="payment:promptpay_card" class="text-left p-2 rounded border text-xs cursor-pointer ${companyState.paymentFlow === 'promptpay_card' ? 'border-[var(--primary)] bg-[var(--card)] font-semibold' : 'border-[var(--border)] opacity-80'}">
+                  PromptPay QR (1.65%) + บัตรเครดิต
+                </button>
+                <button type="button" data-decide="payment:promptpay_wht" class="text-left p-2 rounded border text-xs cursor-pointer ${companyState.paymentFlow === 'promptpay_wht' ? 'border-[var(--primary)] bg-[var(--card)] font-semibold' : 'border-[var(--border)] opacity-80'}">
+                  PromptPay + โอนบัญชี + หัก ณ ที่จ่าย 3%
+                </button>
+              </div>
+            </div>
+
+            <!-- Question 4: MVP Scope -->
+            <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-1.5">
+              <div class="text-xs font-semibold flex items-center justify-between">
+                <span>4. ขอบเขตเว็บเฟสแรก (Frontend + DB)</span>
+                <span class="text-xs ${companyState.decisionsAnswered.mvp ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">${companyState.decisionsAnswered.mvp ? '✓ อนุมัติแล้ว' : 'รอตัดสินใจ'}</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                <button type="button" data-decide="mvp:core_store" class="text-left p-2 rounded border text-xs cursor-pointer ${companyState.mvpScope === 'core_store' ? 'border-[var(--primary)] bg-[var(--card)] font-semibold' : 'border-[var(--border)] opacity-80'}">
+                  ค้นหา + ตะกร้า + จ่ายเงินจดทันที
+                </button>
+                <button type="button" data-decide="mvp:full_dns" class="text-left p-2 rounded border text-xs cursor-pointer ${companyState.mvpScope === 'full_dns' ? 'border-[var(--primary)] bg-[var(--card)] font-semibold' : 'border-[var(--border)] opacity-80'}">
+                  ครบชุด + หน้าลูกค้าแก้ DNS (A/CNAME)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Meeting Room Live Chat -->
+          <div class="border border-[var(--border)] rounded-lg bg-[var(--background)] p-2.5 space-y-2">
+            <div class="text-xs font-semibold">บทสนทนาในห้องประชุม:</div>
+            <div id="meeting-chat-log" class="space-y-1.5 max-h-[150px] overflow-y-auto custom-scroll pr-1">
+              ${companyState.meetingChat.map(m => `
+                <div class="text-xs p-2 rounded bg-[var(--card)] border border-[var(--border)]">
+                  <div class="flex items-center justify-between text-[var(--muted-foreground)] mb-0.5">
+                    <strong class="text-[var(--foreground)]">${escapeHtml(m.sender)}</strong>
+                    <span>${m.time}</span>
+                  </div>
+                  <div>${escapeHtml(m.text)}</div>
+                </div>
+              `).join('')}
+            </div>
+            <form id="meeting-chat-form" class="flex gap-1.5">
+              <input id="meeting-chat-input" type="text" placeholder="พิมพ์สั่งการในห้องประชุม เช่น ลดราคาอีกได้ไหม / สั่งทีม Backend..." class="flex-1 px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs" />
+              <button type="submit" class="px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">ส่ง</button>
+            </form>
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll('[data-toggle-head]').forEach(btn => {
+        btn.addEventListener('click', () => toggleHeadAttendance(btn.dataset.toggleHead));
+      });
+
+      container.querySelectorAll('[data-decide]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [key, val] = btn.dataset.decide.split(':');
+          companyState.customComRetail = null;
+          if (key === 'registrar') {
+            companyState.registrar = val;
+            companyState.decisionsAnswered.registrar = true;
+            addActivity('Bolt', 'Backend', `สลับ Endpoint หลังบ้านเป็น ${val === 'openprovider' ? 'Openprovider v1beta' : 'ResellerClub HTTP API'}`);
+            companyState.meetingChat.push({ sender: 'Bolt (Backend)', role: 'Backend Lead', time: 'ตอนนี้', text: `รับทราบครับบอส! สลับ SDK และ Webhook หลังบ้านไปใช้ ${val === 'openprovider' ? 'Openprovider' : 'ResellerClub'} เรียบร้อยครับ` });
+          } else if (key === 'pricing') {
+            companyState.pricingStrategy = val;
+            companyState.decisionsAnswered.pricing = true;
+            addActivity('Nova', 'Marketing', `อัปเดตแคมเปญและป้ายราคาหน้าร้านตามกลยุทธ์ ${val}`);
+            companyState.meetingChat.push({ sender: 'Fin & Nova', role: 'Finance & Marketing', time: 'ตอนนี้', text: `อัปเดตตารางราคาขาย .com และคำนวณ Margin ใหม่เรียบร้อยครับ สามารถกดดูในแท็บเว็บขายโดเมนได้เลย!` });
+          } else if (key === 'payment') {
+            companyState.paymentFlow = val;
+            companyState.decisionsAnswered.payment = true;
+            addActivity('Mint', 'Finance', `เปิดระบบ ${val === 'promptpay_wht' ? 'หัก ณ ที่จ่าย 3% + โอนบริษัท' : 'PromptPay QR + บัตรเครดิต'}`);
+            companyState.meetingChat.push({ sender: 'Fin (CFO)', role: 'Finance Head', time: 'ตอนนี้', text: `ตั้งค่า Flow รับเงินเป็น ${val === 'promptpay_wht' ? 'PromptPay + รองรับหัก ณ ที่จ่าย 3%' : 'PromptPay QR อัตโนมัติ (1.65%)'} แล้วครับ` });
+          } else if (key === 'mvp') {
+            companyState.mvpScope = val;
+            companyState.decisionsAnswered.mvp = true;
+            addActivity('Pixel & Archi', 'Engineering', `ล็อก Scope เฟส 1: ${val === 'full_dns' ? 'รวม Dashboard จัดการ DNS' : 'Storefront + Checkout'}`);
+            companyState.meetingChat.push({ sender: 'Pixel & Archi', role: 'Frontend & DB', time: 'ตอนนี้', text: `รับทราบครับบอส! ${val === 'full_dns' ? 'เปิดหน้าจัดการ DNS (A/CNAME/TXT) ในเว็บ Demo ให้ลองแล้วครับ' : 'โฟกัสความเร็วหน้าค้นหาและจ่ายเงินจบใน 1 นาทีครับ'}` });
+          }
+          renderAll();
+        });
+      });
+
+      const chatForm = document.getElementById('meeting-chat-form');
+      chatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('meeting-chat-input');
+        const msg = input.value.trim();
+        if (!msg) return;
+        const nowStr = new Date().toTimeString().slice(0, 5);
+        companyState.meetingChat.push({ sender: '👑 บอส (คุณ)', role: 'CEO', time: nowStr, text: msg });
+
+        // Smart contextual reply from department head
+        let responder = 'PM ปอนด์';
+        let reply = `รับทราบครับบอส! ผมบันทึกคำสั่ง "${msg}" ลงใน Sprint Backlog และแจ้งทีม Pixel/Bolt/Archi แล้วครับ`;
+        if (/ราคา|ถูก|กำไร|ทุน|เงิน|vat|ภาษี/i.test(msg)) {
+          responder = 'Fin (CFO)';
+          reply = `จากต้นทุน ${snap.wholesaleThb}฿ ถ้าราคาขาย ${snap.retailCom}฿ กำไรสุทธิหลังหัก QR 1.65% จะอยู่ที่ ${snap.netProfit.toFixed(2)}฿ ครับ ถ้าอยากขาย 99฿ แนะนำใช้โปรพ่วงทำเว็บ P.T. Tect Studio ครับ`;
+        } else if (/api|backend|ระบบ|rdap|เว็บ|โค้ด|dns/i.test(msg)) {
+          responder = 'Bolt & Pixel';
+          reply = `ฝั่ง Tech พร้อมครับ! ตอนนี้ระบบเช็คชื่อว่างผ่าน Cloudflare DoH + RDAP ทำงานจริงแล้วในแท็บ "เว็บขายโดเมน (Live Demo)" บอสลองกดค้นหาชื่อโดเมนได้เลยครับ`;
+        } else if (/ตลาด|ขาย|โฆษณา|ลูกค้า|คู่แข่ง/i.test(msg)) {
+          responder = 'Nova (CMO)';
+          reply = `จุดขายที่จะชนะ GoDaddy และเจ้าไทยคือราคาต่ออายุที่โปร่งใส (429฿ vs 750฿) แถมปิดบัง WHOIS ฟรีและสแกนจ่าย PromptPay ได้เลยครับ`;
+        }
+        companyState.meetingChat.push({ sender: responder, role: 'Head', time: nowStr, text: reply });
+        addActivity(responder, 'Meeting', `ตอบข้อซักถามบอสในห้องประชุม`);
+        renderAll();
+      });
+    }
+
+    function generatePromptPaySvg(seedText) {
+      const size = 15;
+      let hash = 0;
+      for (let i = 0; i < seedText.length; i++) hash = ((hash << 5) - hash) + seedText.charCodeAt(i);
+      let rects = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const isFinder = (r < 4 && c < 4) || (r < 4 && c >= size - 4) || (r >= size - 4 && c < 4);
+          const bit = isFinder || (((Math.abs(hash + r * 31 + c * 17) * 7) % 11) > 4);
+          if (bit) rects += `<rect x="${c * 6}" y="${r * 6}" width="5.5" height="5.5" fill="currentColor" rx="0.8"/>`;
+        }
+      }
+      return `<svg viewBox="0 0 ${size * 6} ${size * 6}" class="w-24 h-24 text-[var(--foreground)] bg-white p-1.5 rounded border border-[var(--border)]">${rects}</svg>`;
+    }
+
+    function renderStorefront() {
+      const container = document.getElementById('panel-storefront');
+      const snap = getPricingSnapshot();
+      const cartTotal = companyState.cart.reduce((s, i) => s + i.price, 0);
+
+      container.innerHTML = `
+        <div class="space-y-3">
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold">🌐 เว็บขายโดเมนที่ทีมกำลังสร้าง (เช็คโดเมนว่างจริง)</span>
+              <span class="text-xs text-[var(--muted-foreground)]">${snap.strategyLabel}</span>
+            </div>
+            <form id="store-search-form" class="flex gap-2">
+              <input id="store-search-input" type="text" value="${escapeHtml(companyState.lastSearchRoot)}" placeholder="พิมพ์ชื่อแบรนด์หรือโดเมน เช่น myclinic หรือ pttect.com"
+                class="flex-1 px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs" />
+              <button type="submit" class="px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer shrink-0">
+                ค้นหาจริง
+              </button>
+            </form>
+          </div>
+
+          <!-- Live Search Results -->
+          <div id="store-results" class="space-y-1.5">
+            ${companyState.lastSearchResults.length === 0 ? `
+              <div class="text-xs text-[var(--muted-foreground)] p-3 rounded-lg border border-dashed border-[var(--border)] text-center">
+                พิมพ์ชื่อโดเมนที่อยากจดแล้วกด <strong>"ค้นหาจริง"</strong> เพื่อยิงเช็คกับ DNS/RDAP จริง
+              </div>
+            ` : companyState.lastSearchResults.map(item => {
+              const inCart = companyState.cart.some(c => c.domain === item.domain);
+              return `
+                <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-bold flex items-center gap-1.5">
+                      <span>${escapeHtml(item.domain)}</span>
+                      <span class="px-1.5 py-0.5 rounded text-xs ${item.available ? 'bg-[var(--success)]/15 text-[var(--success)]' : 'bg-[var(--error)]/15 text-[var(--error)]'}">
+                        ${item.available ? 'ว่าง จดได้' : 'ไม่ว่าง'}
+                      </span>
+                    </div>
+                    <div class="text-xs text-[var(--muted-foreground)]">
+                      ${item.source} • ปกติตลาด ~${item.marketAvg}฿ (ประหยัด ${item.savingVsMarket}฿)
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <div class="text-right tabular-nums">
+                      <div class="text-xs font-bold">${item.retailThb} ฿/ปี</div>
+                      ${item.promoThb < item.retailThb ? `<div class="text-xs text-[var(--success)]">พ่วงเว็บ ${item.promoThb}฿</div>` : ''}
+                    </div>
+                    ${item.available ? `
+                      <button type="button" data-add-cart="${escapeHtml(item.domain)}:${item.retailThb}"
+                        class="px-2.5 py-1.5 rounded text-xs font-semibold cursor-pointer ${inCart ? 'bg-[var(--secondary)] text-[var(--muted-foreground)]' : 'bg-[var(--primary)] text-[var(--primary-foreground)]'}">
+                        ${inCart ? 'อยู่ในตะกร้า' : '+ ซื้อ'}
+                      </button>
+                    ` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Cart & PromptPay Checkout -->
+          ${companyState.cart.length > 0 ? `
+            <div class="p-3 rounded-lg border border-[var(--primary)] bg-[var(--background)] space-y-2.5">
+              <div class="flex items-center justify-between text-xs font-bold">
+                <span>🛒 ตะกร้าสั่งซื้อ (${companyState.cart.length} โดเมน)</span>
+                <span class="tabular-nums">รวมสุทธิ ${(cartTotal * 1.07).toFixed(2)} ฿ (รวม VAT 7%)</span>
+              </div>
+              <div class="flex items-center gap-3">
+                ${generatePromptPaySvg(companyState.cart.map(c => c.domain).join(','))}
+                <div class="flex-1 space-y-1.5 text-xs">
+                  <div class="font-semibold">สแกน PromptPay QR (ค่าธรรมเนียมถูกสุด 1.65%)</div>
+                  <div class="text-[var(--muted-foreground)]">กดจำลองจ่ายเงินเพื่อดู Backend (Bolt) ยิงสั่งจดโดเมน + DB (Archi) บันทึกจริง</div>
+                  <div class="flex gap-2 pt-1">
+                    <button id="store-pay-btn" type="button" class="px-3 py-1.5 rounded bg-[var(--success)] text-white text-xs font-semibold cursor-pointer">จำลองสแกนจ่ายสำเร็จ ✓</button>
+                    <button id="store-clear-cart" type="button" class="px-2.5 py-1.5 rounded bg-[var(--secondary)] text-xs cursor-pointer">ล้างตะกร้า</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Checkout Confirmation Banner (Backend/DB execution log) -->
+          ${companyState.checkoutBanner ? `
+            <div class="p-3 rounded-lg border border-[var(--success)] bg-[var(--success)]/10 text-xs space-y-1">
+              <div class="font-bold text-[var(--success)]">✓ ชำระเงินและจดโดเมนอัตโนมัติสำเร็จ!</div>
+              <pre class="text-xs overflow-x-auto custom-scroll">${escapeHtml(companyState.checkoutBanner)}</pre>
+            </div>
+          ` : ''}
+
+          <!-- Optional DNS Management Preview (if MVP scope is full_dns) -->
+          ${companyState.mvpScope === 'full_dns' ? `
+            <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-2">
+              <div class="text-xs font-semibold flex items-center justify-between">
+                <span>🛠️ Customer DNS Dashboard (ตาม Scope เฟส 1)</span>
+                <span class="text-xs text-[var(--muted-foreground)]">pttect-studio.com</span>
+              </div>
+              <div class="space-y-1 text-xs font-mono">
+                ${companyState.dnsRecords.map(r => `
+                  <div class="flex items-center justify-between px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)]">
+                    <span><strong>${escapeHtml(r.type)}</strong> ${escapeHtml(r.host)} → ${escapeHtml(r.value)}</span>
+                    <span class="text-[var(--muted-foreground)]">TTL ${r.ttl}</span>
+                  </div>
+                `).join('')}
+              </div>
+              <form id="dns-add-form" class="flex flex-wrap gap-1.5 pt-1">
+                <select id="dns-type" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs">
+                  <option value="A">A</option><option value="CNAME">CNAME</option><option value="TXT">TXT</option>
+                </select>
+                <input id="dns-host" type="text" placeholder="host (เช่น app)" class="w-24 px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs" />
+                <input id="dns-val" type="text" placeholder="value (เช่น 76.76.21.21)" class="flex-1 min-w-[120px] px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs" />
+                <button type="submit" class="px-2.5 py-1 rounded bg-[var(--secondary)] text-xs font-semibold border border-[var(--border)] cursor-pointer">+ DNS</button>
+              </form>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      document.getElementById('store-search-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const raw = document.getElementById('store-search-input').value.trim().toLowerCase();
+        if (!raw) return;
+        const cleanRoot = raw.replace(/\.(com|net|org|io|ai|in\.th|co\.th)$/i, '').replace(/[^a-z0-9-]/g, '');
+        if (!cleanRoot) return;
+        companyState.lastSearchRoot = cleanRoot;
+        companyState.checkoutBanner = '';
+
+        const resultsEl = document.getElementById('store-results');
+        resultsEl.innerHTML = `<div class="text-xs p-3 text-center text-[var(--muted-foreground)]">Bolt กำลังเช็คโดเมน "${cleanRoot}.*" ผ่าน Cloudflare DoH / RDAP...</div>`;
+
+        const snapNow = getPricingSnapshot();
+        const checks = await Promise.all(
+          snapNow.tlds.map(async t => {
+            const domain = `${cleanRoot}${t.tld}`;
+            const status = await checkLiveDomainAvailability(domain);
+            return { ...t, ...status };
+          })
+        );
+        companyState.lastSearchResults = checks;
+        addActivity('Pixel & Bolt', 'Engineering', `ลูกค้าค้นหา "${cleanRoot}" — เช็คจริงครบ ${checks.length} นามสกุล`);
+        renderAll();
+      });
+
+      container.querySelectorAll('[data-add-cart]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [domain, priceStr] = btn.dataset.addCart.split(':');
+          if (!companyState.cart.some(c => c.domain === domain)) {
+            companyState.cart.push({ domain, price: Number(priceStr) });
+            renderAll();
+          }
+        });
+      });
+
+      const clearBtn = document.getElementById('store-clear-cart');
+      if (clearBtn) clearBtn.addEventListener('click', () => { companyState.cart = []; renderAll(); });
+
+      const payBtn = document.getElementById('store-pay-btn');
+      if (payBtn) {
+        payBtn.addEventListener('click', () => {
+          const logs = [];
+          for (const item of companyState.cart) {
+            const pid = `${companyState.registrar === 'openprovider' ? 'op' : 'rc'}_${Math.floor(100000 + Math.random() * 899999)}`;
+            companyState.registeredDomains.unshift({
+              domain: item.domain,
+              owner: 'ลูกค้าใหม่ (PromptPay)',
+              providerId: pid,
+              status: 'active',
+              whoisPrivacy: true,
+              expires: '2027-12-17',
+              ns: ['ns1.pttect-dns.net', 'ns2.pttect-dns.net']
+            });
+            logs.push(`POST /v1beta/domains → ${item.domain} (ID: ${pid})\nINSERT INTO domains (domain_name, provider_domain_id) VALUES ('${item.domain}', '${pid}');`);
+            addActivity('Bolt & Archi', 'Backend+DB', `PromptPay Webhook สำเร็จ → จด ${item.domain} และ INSERT ลงตาราง domains`);
+            addActivity('Mint', 'Finance', `ออกใบกำกับภาษีอัตโนมัติสำหรับ ${item.domain} (${(item.price * 1.07).toFixed(2)}฿)`);
+          }
+          companyState.checkoutBanner = logs.join('\n');
+          companyState.cart = [];
+          companyState.lastSearchResults = [];
+          renderAll();
+        });
+      }
+
+      const dnsForm = document.getElementById('dns-add-form');
+      if (dnsForm) {
+        dnsForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const type = document.getElementById('dns-type').value;
+          const host = document.getElementById('dns-host').value.trim() || '@';
+          const value = document.getElementById('dns-val').value.trim();
+          if (!value) return;
+          companyState.dnsRecords.push({ domain: 'pttect-studio.com', type, host, value, ttl: 3600 });
+          addActivity('Cloudy & Archi', 'DevOps+DB', `อัปเดต DNS Record: ${type} ${host} → ${value}`);
+          renderAll();
+        });
+      }
+    }
+
+    function renderActivityFeed() {
+      const feed = document.getElementById('activity-feed');
+      feed.innerHTML = companyState.activityLog.map(item => `
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs space-y-1">
+          <div class="flex items-center justify-between text-[var(--muted-foreground)]">
+            <span class="font-semibold text-[var(--foreground)]">${escapeHtml(item.actor)} <span class="font-normal text-[var(--muted-foreground)]">(${escapeHtml(item.dept)})</span></span>
+            <span class="tabular-nums font-mono">${item.time}</span>
+          </div>
+          <div>${escapeHtml(item.text)}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderRosterStrip();
+      renderModeTabs();
+      renderInspector();
+      renderMeetingRoom();
+      renderStorefront();
+      renderActivityFeed();
+    }
+
+    // =========================================================================
+    // 7. WIRE TOP CONTROLS & INITIALIZE
+    // =========================================================================
+    document.getElementById('btn-summon-meeting').addEventListener('click', () => toggleMeetingSummon());
+    document.getElementById('btn-mode-meeting').addEventListener('click', () => { setActiveMode('meeting'); renderAll(); });
+    document.getElementById('btn-mode-storefront').addEventListener('click', () => { setActiveMode('storefront'); renderAll(); });
+    document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+      document.documentElement.classList.toggle('light');
+      window.dispatchEvent(new Event('themechange'));
+    });
+
+    document.querySelectorAll('.mode-tab').forEach(btn => {
+      btn.addEventListener('click', () => { setActiveMode(btn.dataset.mode); renderAll(); });
+    });
+
+    document.getElementById('btn-toggle-bubbles').addEventListener('click', () => {
+      companyState.showBubbles = !companyState.showBubbles;
+    });
+    document.getElementById('btn-zoom-in').addEventListener('click', () => {
+      camera.zoom = Math.min(1.8, camera.zoom + 0.15);
+    });
+    document.getElementById('btn-zoom-out').addEventListener('click', () => {
+      camera.zoom = Math.max(0.65, camera.zoom - 0.15);
+    });
+    document.getElementById('btn-zoom-reset').addEventListener('click', () => {
+      camera.zoom = 1; camera.panX = 0; camera.panY = 0;
+    });
+
+    window.addEventListener('themechange', () => drawOfficeScene(performance.now()));
+    new ResizeObserver(resizeCanvas).observe(canvas);
+    resizeCanvas();
+    renderAll();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+{
+  "company": "PT Domain & Cloud Co., Ltd.",
+  "owner": "Head of Finance (Fin)",
+  "currency_baseline": {
+    "usd_to_thb": 34.5,
+    "fx_safety_buffer_pct": 1.5,
+    "vat_rate_pct": 7.0,
+    "corporate_wht_rate_pct": 3.0
+  },
+  "registrar_options": {
+    "openprovider_membership": {
+      "label": "Openprovider Membership Plan (At-Cost Registry)",
+      "monthly_fee_usd": 9.9,
+      "monthly_fee_thb": 341.55,
+      "upfront_deposit_thb": 1500,
+      "com_wholesale_usd": 10.44,
+      "com_wholesale_thb": 360.18,
+      "notes": "ได้ราคาทุนหน้าโรงงาน Verisign $10.26 + ICANN $0.18 = $10.44 เหมาะกับการทำราคาต่ำสุดแข่งกับตลาด"
+    },
+    "resellerclub_prepaid": {
+      "label": "ResellerClub Prepaid Tier (Pay-As-You-Go)",
+      "monthly_fee_usd": 0,
+      "monthly_fee_thb": 0,
+      "upfront_deposit_thb": 3000,
+      "com_wholesale_usd": 11.2,
+      "com_wholesale_thb": 386.4,
+      "notes": "ไม่มีค่ารายเดือน เติมเครดิตเก็บไว้ตัดยอด ต้นทุน .com สูงกว่า Openprovider ประมาณ 26 บาท/โดเมน"
+    }
+  },
+  "payment_gateways": {
+    "promptpay_qr": {
+      "fee_pct": 1.65,
+      "settlement_days": 1,
+      "recommended": true
+    },
+    "credit_card": {
+      "fee_pct": 3.65,
+      "settlement_days": 3,
+      "recommended": false
+    }
+  },
+  "com_margin_scenarios": [
+    {
+      "scenario_id": "low_price_leader",
+      "name": "กลยุทธ์ A: ราคาถูกกว่าตลาด (399 บาท/ปี + ฟรี WHOIS Privacy)",
+      "retail_thb": 399.0,
+      "vat_thb": 27.93,
+      "customer_total_thb": 426.93,
+      "openprovider_net_profit_promptpay_thb": 31.78,
+      "resellerclub_net_profit_promptpay_thb": 5.56,
+      "break_even_domains_per_month_openprovider": 11
+    },
+    {
+      "scenario_id": "web_bundle_99",
+      "name": "กลยุทธ์ B: โปรปีแรก 99 บาท พ่วงทำเว็บ P.T. Tect Studio (ขายปลีก 429 บาท)",
+      "promo_year1_thb": 99.0,
+      "year1_loss_leader_subsidy_thb": -262.93,
+      "standalone_retail_thb": 429.0,
+      "standalone_net_profit_openprovider_thb": 61.24,
+      "renewal_year2_thb": 429.0,
+      "bundle_ltv_margin_with_web_package_thb": 4500.0
+    },
+    {
+      "scenario_id": "managed_dns_premium",
+      "name": "กลยุทธ์ C: 450 บาท/ปี พร้อม Managed DNS & Email Forwarding",
+      "retail_thb": 450.0,
+      "vat_thb": 31.5,
+      "customer_total_thb": 481.5,
+      "openprovider_net_profit_promptpay_thb": 81.88,
+      "resellerclub_net_profit_promptpay_thb": 55.66,
+      "break_even_domains_per_month_openprovider": 5
+    }
+  ]
+}
