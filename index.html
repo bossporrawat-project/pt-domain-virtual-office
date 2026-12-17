@@ -57,37 +57,44 @@
           </div>
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-base sm:text-lg font-bold tracking-tight">PT Domain &amp; Cloud Co., Ltd. — Virtual Office 2.5D</h1>
+              <h1 class="text-base sm:text-lg font-bold tracking-tight">PT Domain &amp; Cloud — ระบบบัญชาการบอส (Virtual Office 2.5D)</h1>
               <span id="status-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
                 <span class="w-2 h-2 rounded-full bg-[var(--success)]"></span>
-                <span>12 พนักงานกำลังทำงานจริง</span>
+                <span>12 พนักงานกำลังสร้างเว็บขายโดเมน</span>
               </span>
             </div>
             <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-              บริษัทขายโดเมนครบวงจร • กดคลิกตัวละครบนฉาก 2.5D เพื่อดูงานจริง หรือเรียกเฮดทุกทีมเข้าห้องประชุมกลาง
+              สำหรับบอสสั่งงาน ประชุมถาม-ตอบกับหัวหน้าทีม และตรวจรับโค้ดสร้างเว็บขายโดเมน
             </p>
           </div>
         </div>
 
-        <!-- Primary Action Buttons -->
+        <!-- Primary Boss Action Buttons -->
         <div class="flex flex-wrap items-center gap-2">
           <button id="btn-summon-meeting" type="button"
             class="px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer flex items-center gap-1.5">
             <span>🔔</span>
-            <span id="btn-summon-label">เรียกเฮดทุกทีมเข้าห้องประชุม</span>
+            <span id="btn-summon-label">ส่งทีมกลับไปทำงานที่โต๊ะ</span>
           </button>
 
           <button id="btn-mode-meeting" type="button"
             class="px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition cursor-pointer flex items-center gap-1.5">
-            <span>🙋‍♂️</span>
-            <span>คำถามจาก PM ปอนด์</span>
+            <span>🤝</span>
+            <span>ห้องประชุม &amp; ถาม-ตอบทีม</span>
             <span id="pm-pending-count" class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-[var(--warning)] text-black tabular-nums">4</span>
           </button>
 
-          <button id="btn-mode-storefront" type="button"
+          <button id="btn-mode-tasks" type="button"
             class="px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition cursor-pointer flex items-center gap-1.5">
-            <span>🌐</span>
-            <span>ทดลองเว็บขายโดเมนจริง</span>
+            <span>📋</span>
+            <span>คิวรอบอสตรวจรับงาน</span>
+            <span id="approval-pending-count" class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] tabular-nums">5</span>
+          </button>
+
+          <button id="btn-mode-inspector" type="button"
+            class="px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition cursor-pointer flex items-center gap-1.5">
+            <span>🖥️</span>
+            <span>ตรวจหน้าจอโค้ดพนักงาน</span>
           </button>
 
           <button id="btn-theme-toggle" type="button"
@@ -114,7 +121,7 @@
           <div id="kpi-margin" class="text-xs sm:text-sm font-semibold text-[var(--success)] mt-0.5 tabular-nums">+31.78 ฿ / โดเมน</div>
         </div>
         <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2">
-          <div class="text-xs text-[var(--muted-foreground)]">ความคืบหน้า Sprint เปิดบริษัท</div>
+          <div class="text-xs text-[var(--muted-foreground)]">ความคืบหน้า Sprint &amp; งานที่บอสอนุมัติ</div>
           <div class="flex items-center gap-2 mt-1">
             <div class="flex-1 h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
               <div id="kpi-sprint-bar" class="h-full bg-[var(--primary)] transition-all duration-300" style="width: 72%;"></div>
@@ -125,7 +132,7 @@
       </div>
     </header>
 
-    <!-- Main Split Workspace: 2.5D Isometric Stage + Interactive Inspector/Meeting/Storefront -->
+    <!-- Main Split Workspace: 2.5D Isometric Stage + Boss Command & QA Panels -->
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-3 items-start">
 
       <!-- Left/Top: 2.5D Isometric Virtual Office Canvas -->
@@ -134,7 +141,7 @@
         <div class="px-3 py-2.5 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="text-xs font-semibold">แผนผังออฟฟิศ 2.5D (Isometric Live Floor)</span>
-            <span id="meeting-floor-pill" class="hidden px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
+            <span id="meeting-floor-pill" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
               กำลังประชุมในห้องกระจกกลาง
             </span>
           </div>
@@ -162,7 +169,7 @@
               <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#0284c7]"></span>ห้องประชุมกลาง</span>
             </div>
             <div class="pointer-events-auto bg-[var(--card)]/90 backdrop-blur border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--muted-foreground)]">
-              คลิกที่ตัวละครหรือลากเพื่อเลื่อนฉาก
+              คลิกที่ตัวละครเพื่อตรวจโค้ด หรือคลิกห้องประชุม
             </div>
           </div>
         </div>
@@ -170,36 +177,36 @@
         <!-- Quick Character Roster Strip (Mobile-friendly selector) -->
         <div class="p-2.5 border-t border-[var(--border)] bg-[var(--card)]">
           <div class="text-xs text-[var(--muted-foreground)] mb-1.5 flex items-center justify-between">
-            <span>เลือกพนักงานเพื่อดูหน้าจอทำงานจริง (คลิกที่ตัวละครบนฉากก็ได้):</span>
+            <span>คลิกเลือกพนักงานเพื่อตรวจโค้ด/หน้าจอทำงานจริง:</span>
             <span class="tabular-nums">12 ตำแหน่ง • 4 แผนก</span>
           </div>
           <div id="roster-strip" class="flex items-center gap-1.5 overflow-x-auto pb-1 custom-scroll"></div>
         </div>
       </section>
 
-      <!-- Right/Bottom: 3-Mode Interactive Panel -->
+      <!-- Right/Bottom: 3-Mode Boss Command Panel -->
       <section class="xl:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col">
         <!-- Mode Switch Tabs -->
         <div class="p-2 border-b border-[var(--border)] flex items-center gap-1.5 overflow-x-auto whitespace-nowrap bg-[var(--background)]">
-          <button data-mode="inspector" type="button" class="mode-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
-            🖥️ หน้าจอทำงานจริง
-          </button>
           <button data-mode="meeting" type="button" class="mode-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
-            🤝 ห้องประชุม &amp; PM ถามบอส
+            🤝 ห้องประชุม &amp; สั่งการทีม
           </button>
-          <button data-mode="storefront" type="button" class="mode-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
-            🌐 เว็บขายโดเมน (Live Demo)
+          <button data-mode="tasks" type="button" class="mode-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+            📋 สั่งงาน &amp; ตรวจรับงาน
+          </button>
+          <button data-mode="inspector" type="button" class="mode-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+            🖥️ ตรวจหน้าจอโค้ด &amp; QA พรีวิว
           </button>
         </div>
 
-        <!-- Mode A: Live Workstation Inspector -->
-        <div id="panel-inspector" class="p-3 sm:p-4 space-y-3"></div>
+        <!-- Mode A (Default): Boardroom Meeting Chat & Boss Decisions -->
+        <div id="panel-meeting" class="p-3 sm:p-4 space-y-3"></div>
 
-        <!-- Mode B: Boardroom Meeting & PM Decisions -->
-        <div id="panel-meeting" class="hidden p-3 sm:p-4 space-y-3"></div>
+        <!-- Mode B: Boss Task Dispatch & Approval Queue -->
+        <div id="panel-tasks" class="hidden p-3 sm:p-4 space-y-3"></div>
 
-        <!-- Mode C: Live Working Domain Storefront -->
-        <div id="panel-storefront" class="hidden p-3 sm:p-4 space-y-3"></div>
+        <!-- Mode C: Live Workstation & Boss QA Inspector -->
+        <div id="panel-inspector" class="hidden p-3 sm:p-4 space-y-3"></div>
       </section>
     </div>
 
@@ -228,7 +235,7 @@
       mvpScope: 'full_dns',              // 'core_store' | 'full_dns'
       fxRate: 34.5,
       customComRetail: null,
-      meetingActive: false,
+      meetingActive: true,
       summonedHeadIds: ['pm-pond', 'pixel', 'bolt', 'archi', 'fin', 'nova'],
       decisionsAnswered: {
         registrar: false,
@@ -237,10 +244,25 @@
         mvp: false
       },
       selectedCharId: 'pm-pond',
-      activeMode: 'inspector', // 'inspector' | 'meeting' | 'storefront'
+      activeMode: 'meeting', // 'meeting' | 'tasks' | 'inspector'
+      specsExpanded: false,
+      qaSandboxOpen: false,
       showBubbles: true,
       chatTargetHead: 'all',
       isChatLoading: false,
+      revisionTargetId: null,
+      codePatches: {
+        add_coupons_table: false,
+        add_bulk_search_ui: false,
+        add_rate_limit_api: false
+      },
+      approvals: [
+        { id: 'deliv-db', charId: 'archi', ownerName: 'Archi (Database)', title: 'PostgreSQL 5 ตารางหลัก (database/schema.sql)', summary: 'ตาราง users, tld_pricing_catalog, domains, domain_orders, dns_records พร้อม Seed 7 นามสกุล', status: 'pending', revisionNote: '' },
+        { id: 'deliv-be', charId: 'bolt', ownerName: 'Bolt (Backend)', title: 'API เช็คโดเมน + PromptPay Webhook (domain_service.py & /api/check)', summary: 'เชื่อม Cloudflare DoH / RDAP + Openprovider/ResellerClub Wrapper และจ่าย PromptPay จดโดเมนทันที', status: 'pending', revisionNote: '' },
+        { id: 'deliv-fe', charId: 'pixel', ownerName: 'Pixel (Frontend)', title: 'หน้าค้นหาโดเมน, ตะกร้า PromptPay QR & Customer DNS UI', summary: 'คอมโพเนนต์ <DomainSearchCard /> รองรับมือถือ 360px และหน้าแก้ A/CNAME/TXT', status: 'pending', revisionNote: '' },
+        { id: 'deliv-fin', charId: 'fin', ownerName: 'Fin (Finance)', title: 'โมเดลต้นทุน USD/THB & จุดคุ้มทุน (pricing_model.json)', summary: 'เทียบ Openprovider ($10.44) vs ResellerClub ($11.20), VAT 7% และ PromptPay Fee 1.65%', status: 'pending', revisionNote: '' },
+        { id: 'deliv-mkt', charId: 'nova', ownerName: 'Nova (Marketing)', title: 'แผนเทียบคู่แข่ง & แคมเปญโปร 99฿ (go_to_market.md)', summary: 'เทียบราคา GoDaddy/HostAtom และ Funnel พ่วงทำเว็บ P.T. Tect Studio', status: 'pending', revisionNote: '' }
+      ],
       cart: [],
       lastSearchResults: [],
       lastSearchRoot: 'pttect',
@@ -256,8 +278,8 @@
         { domain: 'pttect-studio.com', type: 'TXT', host: '@', value: 'v=spf1 include:_spf.google.com ~all', ttl: 3600 }
       ],
       meetingChat: [
-        { charId: 'pm-pond', sender: 'PM ปอนด์', role: 'Project Manager', time: '09:45', text: 'สวัสดีครับบอส! ทีม Engineering, Database, Finance และ Marketing เตรียมงานโครงสร้างบริษัทขายโดเมนพร้อมแล้ว บอสกดเลือกคำตอบ 4 ข้อด้านบน หรือพิมพ์/กดถามคำถามเจาะลึกด้านล่างได้เลยครับ', followups: ['ต้องใช้เงินทุนเริ่มต้นทั้งหมดกี่บาท?', 'ถ้าตั้งราคา .com ที่ 379 บาท จะได้กำไรกี่บาท?'] },
-        { charId: 'fin', sender: 'Fin (CFO)', role: 'Head of Finance', time: '09:46', text: 'ฝั่งการเงินคำนวณต้นทุน Openprovider ($10.44) เทียบ ResellerClub ($11.20) ไว้แล้วครับ ลองถามจำลองราคาขายหรือเรทค่าเงินดอลลาร์กับผมได้ตลอดเลยครับ!', followups: ['ถ้าดอลลาร์ขึ้นเป็น 36.5 บาท กำไรเหลือเท่าไหร่?'] }
+        { charId: 'pm-pond', sender: 'PM ปอนด์', role: 'Project Manager', time: '09:45', text: 'สวัสดีครับบอส! หัวหน้าทั้ง 6 ทีมเข้ามาพร้อมหน้าในห้องประชุมแล้วครับ บอสพิมพ์ถามเรื่องต้นทุน/ระบบ หรือพิมพ์ขึ้นต้นว่า "สั่ง..." เพื่อมอบหมายงานสร้างเว็บขายโดเมนเพิ่มได้เลยครับ!', followups: ['สรุปงานทุกแผนกตอนนี้ให้ฟังหน่อย', 'ต้องใช้เงินทุนเริ่มต้นทั้งหมดกี่บาท?', 'สั่ง Archi: เพิ่มตาราง coupons โค้ดส่วนลดใน Database'] },
+        { charId: 'fin', sender: 'Fin (CFO)', role: 'Head of Finance', time: '09:46', text: 'ตอนนี้ฐานข้อมูล + Backend + Frontend + แผนการเงินส่งเข้าแท็บ "📋 สั่งงาน & ตรวจรับงาน" รอบอสกดตรวจและอนุมัติ 5 รายการครับ', followups: ['ถ้าตั้งราคา .com ที่ 379 บาท จะได้กำไรกี่บาท?'] }
       ],
       activityLog: [
         { time: '09:50:12', actor: 'Bolt', dept: 'Backend', text: 'เชื่อม Cloudflare DoH + RDAP endpoint สำหรับเช็คชื่อโดเมนว่างแบบ Real-time สำเร็จ' },
@@ -595,17 +617,33 @@
       }
     ];
 
+    const WIDENED_MEETING_SEATS = {
+      'pm-pond': { x: 6.1, y: 5.5, labelOffset: -8 },
+      'pixel':   { x: 7.8, y: 5.0, labelOffset: -22 },
+      'bolt':    { x: 9.4, y: 5.6, labelOffset: -8 },
+      'archi':   { x: 9.4, y: 8.1, labelOffset: 6 },
+      'fin':     { x: 7.8, y: 8.6, labelOffset: 16 },
+      'nova':    { x: 6.1, y: 8.1, labelOffset: 6 }
+    };
+
     // Live movement state for each character
-    const charActors = CHARACTERS.map((c, idx) => ({
-      ...c,
-      x: c.desk.x,
-      y: c.desk.y,
-      targetX: c.desk.x,
-      targetY: c.desk.y,
-      isMoving: false,
-      walkPhase: idx * 0.9,
-      tickerIndex: 0
-    }));
+    const charActors = CHARACTERS.map((c, idx) => {
+      const seat = WIDENED_MEETING_SEATS[c.id] || c.meetingSeat;
+      const startInMeeting = companyState.meetingActive && c.isHead && seat && companyState.summonedHeadIds.includes(c.id);
+      return {
+        ...c,
+        meetingSeat: seat || null,
+        seatLabelOffset: seat?.labelOffset || 0,
+        x: c.desk.x,
+        y: c.desk.y,
+        targetX: startInMeeting ? seat.x : c.desk.x,
+        targetY: startInMeeting ? seat.y : c.desk.y,
+        isMoving: Boolean(startInMeeting),
+        walkPhase: idx * 0.9,
+        tickerIndex: 0,
+        activeTaskProgress: null
+      };
+    });
 
     // =========================================================================
     // 3. 2.5D ISOMETRIC CANVAS RENDERER
@@ -881,8 +919,9 @@
         ctx.fillText('!', ax, ay + 0.5);
       }
 
-      // Nameplate & Progress bar
-      const labelY = headY - 12 * z;
+      // Nameplate & Anti-Overlap Meeting Stagger
+      const inMeetingRoom = companyState.meetingActive && actor.isHead && actor.meetingSeat && companyState.summonedHeadIds.includes(actor.id);
+      const labelY = headY - 12 * z + (inMeetingRoom ? (actor.seatLabelOffset || 0) : 0);
       ctx.textBaseline = 'alphabetic';
       ctx.font = `600 12px system-ui, sans-serif`;
       const nameText = actor.isHead ? `★ ${actor.name}` : actor.name;
@@ -902,9 +941,19 @@
       ctx.textAlign = 'center';
       ctx.fillText(nameText, base.x, labelY - 6);
 
-      // Live Work Ticker or Active Meeting Speech Bubble
+      // Animated Boss-Ordered Task Progress Bar
+      if (actor.activeTaskProgress !== null && actor.activeTaskProgress < 100) {
+        const barW = Math.max(46, pillW - 6);
+        const barY = labelY + 3;
+        ctx.fillStyle = 'rgba(15,23,42,0.75)';
+        ctx.fillRect(base.x - barW / 2, barY, barW, 4);
+        ctx.fillStyle = '#22c55e';
+        ctx.fillRect(base.x - barW / 2, barY, barW * (actor.activeTaskProgress / 100), 4);
+      }
+
+      // Live Work Ticker (at desks) or Active Meeting Speech Bubble (in meeting room)
       const isSpeaking = Boolean(actor.activeSpeech && actor.speechUntil && actor.speechUntil > performance.now());
-      if (companyState.showBubbles || isSelected || isSpeaking) {
+      if (isSpeaking || isSelected || (!inMeetingRoom && companyState.showBubbles)) {
         const ticker = isSpeaking
           ? `💬 ${actor.activeSpeech}`
           : actor.tickers[actor.tickerIndex % actor.tickers.length];
@@ -1032,10 +1081,10 @@
         }
       });
 
-      // Owner Chair + 6 Head Meeting Chairs
+      // Owner Chair (West side of conference table) + 6 Head Meeting Chairs
       renderables.push({
-        depth: 7.7 + 5.2,
-        draw: () => drawChairProp(7.7, 5.3, pal, originX, originY, tw, th, '👑 บอส (คุณ)')
+        depth: 6.2 + 6.8 - 0.1,
+        draw: () => drawChairProp(6.2, 6.8, pal, originX, originY, tw, th, '👑 บอส (คุณ)')
       });
       for (const c of charActors.filter(a => a.isHead && a.meetingSeat)) {
         renderables.push({
@@ -1064,7 +1113,7 @@
       drawIsoQuad(mTRtop, mBRtop, mBR, mTR, 'rgba(56,189,248,0.08)', pal.wallBorder, 1.1);
     }
 
-    // Update character positions smoothly every frame
+    // Update character positions & Boss-ordered task progress smoothly every frame
     let lastFrameTime = performance.now();
     function tick(now) {
       const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
@@ -1085,6 +1134,13 @@
           actor.x = actor.targetX;
           actor.y = actor.targetY;
           actor.isMoving = false;
+        }
+
+        if (actor.activeTaskProgress !== null) {
+          actor.activeTaskProgress = Math.min(100, actor.activeTaskProgress + dt * 28);
+          if (actor.activeTaskProgress >= 100) {
+            actor.activeTaskProgress = null;
+          }
         }
       }
 
@@ -1315,12 +1371,21 @@
       badgeEl.textContent = String(pendingCount);
       badgeEl.style.display = pendingCount > 0 ? 'inline-block' : 'none';
 
-      const pct = 72 + answeredCount * 7;
+      const pendingApprovals = companyState.approvals.filter(a => a.status !== 'approved').length;
+      const appBadge = document.getElementById('approval-pending-count');
+      if (appBadge) {
+        appBadge.textContent = String(pendingApprovals);
+        appBadge.style.display = pendingApprovals > 0 ? 'inline-block' : 'none';
+      }
+
+      const approvedCount = companyState.approvals.filter(a => a.status === 'approved').length;
+      const totalApprovals = Math.max(1, companyState.approvals.length);
+      const pct = Math.min(100, Math.round(55 + (answeredCount / 4) * 20 + (approvedCount / totalApprovals) * 25));
       document.getElementById('kpi-sprint-bar').style.width = `${pct}%`;
       document.getElementById('kpi-sprint-pct').textContent = `${pct}%`;
 
       document.getElementById('btn-summon-label').textContent = companyState.meetingActive
-        ? 'ปิดประชุม (ส่งทีมกลับโต๊ะ)'
+        ? 'ส่งทีมกลับไปทำงานที่โต๊ะ'
         : 'เรียกเฮดทุกทีมเข้าห้องประชุม';
       const floorPill = document.getElementById('meeting-floor-pill');
       floorPill.classList.toggle('hidden', !companyState.meetingActive);
@@ -1361,28 +1426,62 @@
             : 'bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)] hover:text-[var(--foreground)]'
         }`;
       });
-      document.getElementById('panel-inspector').classList.toggle('hidden', companyState.activeMode !== 'inspector');
       document.getElementById('panel-meeting').classList.toggle('hidden', companyState.activeMode !== 'meeting');
-      document.getElementById('panel-storefront').classList.toggle('hidden', companyState.activeMode !== 'storefront');
+      document.getElementById('panel-tasks').classList.toggle('hidden', companyState.activeMode !== 'tasks');
+      document.getElementById('panel-inspector').classList.toggle('hidden', companyState.activeMode !== 'inspector');
     }
 
     function escapeHtml(str) {
       return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
+    function renderQaSandboxHtml(snap) {
+      return `
+        <div class="border border-[var(--border)] rounded-lg bg-[var(--background)] overflow-hidden">
+          <button type="button" id="toggle-qa-sandbox" class="w-full px-3 py-2 text-xs font-semibold flex items-center justify-between cursor-pointer hover:bg-[var(--card)]">
+            <span>🧪 หน้าจอ QA Sandbox (สำหรับบอสเทสระบบค้นหาโดเมนที่ลูกน้องสร้าง)</span>
+            <span>${companyState.qaSandboxOpen ? '▲ พับเก็บ' : '▼ กางออกเพื่อเทส'}</span>
+          </button>
+          ${companyState.qaSandboxOpen ? `
+            <div class="p-3 border-t border-[var(--border)] space-y-2.5">
+              <form id="store-search-form" class="flex gap-2">
+                <input id="store-search-input" type="text" value="${escapeHtml(companyState.lastSearchRoot)}" placeholder="เทสพิมพ์ชื่อโดเมน เช่น myclinic"
+                  class="flex-1 px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs" />
+                <button type="submit" class="px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">เทส API</button>
+              </form>
+              <div id="store-results" class="space-y-1.5 max-h-[200px] overflow-y-auto custom-scroll">
+                ${companyState.lastSearchResults.length === 0
+                  ? '<div class="text-xs text-[var(--muted-foreground)]">กด "เทส API" เพื่อยิงเช็คโดเมนจริงผ่าน /api/check</div>'
+                  : companyState.lastSearchResults.map(item => `
+                    <div class="p-2 rounded border border-[var(--border)] bg-[var(--card)] flex items-center justify-between text-xs">
+                      <span><strong>${escapeHtml(item.domain)}</strong> — <span class="${item.available ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${item.available ? 'ว่าง' : 'ไม่ว่าง'}</span></span>
+                      <span class="tabular-nums font-semibold">${item.retailThb}฿/ปี</span>
+                    </div>
+                  `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
     function renderInspector() {
       const container = document.getElementById('panel-inspector');
       const actor = charActors.find(c => c.id === companyState.selectedCharId) || charActors[0];
       const snap = getPricingSnapshot();
+      const myApprovals = companyState.approvals.filter(a => a.charId === actor.id);
 
       let deliverableHtml = '';
 
       if (actor.id === 'pixel') {
+        const bulkCode = companyState.codePatches.add_bulk_search_ui
+          ? `\n\n// [เพิ่มตามคำสั่งบอส] Bulk Search Component\n<BulkDomainTextarea maxDomains={20} onCheckAll={handleBulkCheck} />`
+          : '';
         deliverableHtml = `
           <div class="space-y-2.5">
             <div class="text-xs font-semibold flex items-center justify-between">
               <span>Live Frontend Code (Next.js / Tailwind Component)</span>
-              <button type="button" id="ins-open-store" class="px-2 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs cursor-pointer">เปิดหน้าร้านจริง ↗</button>
+              ${companyState.codePatches.add_bulk_search_ui ? '<span class="px-2 py-0.5 rounded bg-[var(--success)]/20 text-[var(--success)] text-xs">+ Bulk Search ตามคำสั่งบอส</span>' : ''}
             </div>
             <pre class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs overflow-x-auto custom-scroll">${escapeHtml(`<DomainSearchCard
   provider="${companyState.registrar}"
@@ -1390,18 +1489,15 @@
   promoBundleTHB={${snap.promoCom}}
   freeWhoisPrivacy={true}
   paymentMethods={${companyState.paymentFlow === 'promptpay_wht' ? '["promptpay", "wht_transfer"]' : '["promptpay", "card"]'}}
-/>`)}</pre>
-            <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-2">
-              <div class="text-xs text-[var(--muted-foreground)]">UI Preview ที่ Pixel กำลังสร้าง:</div>
-              <div class="flex gap-2">
-                <input type="text" readonly value="myclinic.com — ว่าง จดได้ทันที!" class="flex-1 px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs" />
-                <span class="px-2.5 py-1.5 rounded bg-[var(--success)] text-white text-xs font-semibold tabular-nums">${snap.retailCom}฿/ปี</span>
-              </div>
-            </div>
+/>${bulkCode}`)}</pre>
+            ${renderQaSandboxHtml(snap)}
           </div>
         `;
       } else if (actor.id === 'bolt') {
         const endpoint = snap.isOp ? 'https://api.openprovider.eu/v1beta/domains' : 'https://httpapi.com/api/domains/register.json';
+        const bulkApi = companyState.codePatches.add_bulk_search_ui
+          ? `\n\n@app.post("/api/domains/bulk-check")\nasync def bulk_check(domains: list[str]):\n    return await asyncio.gather(*[client.check_availability(d) for d in domains[:20]])`
+          : '';
         deliverableHtml = `
           <div class="space-y-2.5">
             <div class="text-xs font-semibold flex items-center justify-between">
@@ -1416,9 +1512,9 @@ async def on_payment_paid(payload: Webhook):
         "is_private_whois_enabled": True,
         "nameservers": ["ns1.pttect-dns.net", "ns2.pttect-dns.net"]
     })
-    return {"status": "active", "dns": "provisioned"}`)}</pre>
+    return {"status": "active", "dns": "provisioned"}${bulkApi}`)}</pre>
             <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-2">
-              <div class="text-xs font-semibold">ทดสอบยิงเช็คโดเมนจริงผ่าน Cloudflare DoH / RDAP:</div>
+              <div class="text-xs font-semibold">ทดสอบยิงเช็คโดเมนจริงผ่าน /api/check + DoH:</div>
               <div class="flex gap-2">
                 <input id="bolt-test-input" type="text" value="pttect-test-999.com" class="flex-1 px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs" />
                 <button id="bolt-test-btn" type="button" class="px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">Test API</button>
@@ -1428,9 +1524,15 @@ async def on_payment_paid(payload: Webhook):
           </div>
         `;
       } else if (actor.id === 'archi') {
+        const couponTable = companyState.codePatches.add_coupons_table
+          ? `\n\n-- [เพิ่มตามคำสั่งบอส] ตารางโค้ดส่วนลด\nCREATE TABLE discount_coupons (\n  code VARCHAR(32) PRIMARY KEY,\n  discount_type VARCHAR(16) NOT NULL,\n  discount_value NUMERIC(10,2) NOT NULL,\n  max_uses INTEGER DEFAULT 100,\n  expires_at TIMESTAMPTZ\n);`
+          : '';
         deliverableHtml = `
           <div class="space-y-2.5">
-            <div class="text-xs font-semibold">PostgreSQL Schema (database/schema.sql)</div>
+            <div class="text-xs font-semibold flex items-center justify-between">
+              <span>PostgreSQL Schema (database/schema.sql)</span>
+              ${companyState.codePatches.add_coupons_table ? '<span class="px-2 py-0.5 rounded bg-[var(--success)]/20 text-[var(--success)] text-xs">+ ตาราง discount_coupons</span>' : ''}
+            </div>
             <pre class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs overflow-x-auto custom-scroll">${escapeHtml(`CREATE TABLE domains (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   domain_name VARCHAR(255) UNIQUE NOT NULL,
@@ -1439,8 +1541,8 @@ async def on_payment_paid(payload: Webhook):
   whois_privacy BOOLEAN DEFAULT TRUE,
   nameservers JSONB NOT NULL,
   expires_at TIMESTAMPTZ
-);`)}</pre>
-            <div class="text-xs font-semibold">ข้อมูลในตาราง <code class="font-mono">domains</code> ปัจจุบัน (${companyState.registeredDomains.length} รายการ):</div>
+);${couponTable}`)}</pre>
+            <div class="text-xs font-semibold">ข้อมูลในตาราง <code class="font-mono">domains</code> (${companyState.registeredDomains.length} รายการ):</div>
             <div class="overflow-x-auto border border-[var(--border)] rounded-lg">
               <table class="w-full text-xs text-left">
                 <thead class="bg-[var(--background)] text-[var(--muted-foreground)]">
@@ -1457,6 +1559,18 @@ async def on_payment_paid(payload: Webhook):
                 </tbody>
               </table>
             </div>
+          </div>
+        `;
+      } else if (actor.id === 'cloudy') {
+        deliverableHtml = `
+          <div class="space-y-2.5">
+            <div class="text-xs font-semibold flex items-center justify-between">
+              <span>DevOps &amp; DNS Infrastructure Config</span>
+              ${companyState.codePatches.add_rate_limit_api ? '<span class="px-2 py-0.5 rounded bg-[var(--success)]/20 text-[var(--success)] text-xs">+ Rate Limit &amp; LINE Alert</span>' : ''}
+            </div>
+            <pre class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs overflow-x-auto custom-scroll">${escapeHtml(`nameservers: ["ns1.pttect-dns.net", "ns2.pttect-dns.net"]
+ssl_auto_provision: true
+${companyState.codePatches.add_rate_limit_api ? 'rate_limit: "30 req/min per IP"\nline_oa_alert_webhook: "enabled (expiring_30d, failed_provision)"' : '# รอบอสสั่งเปิด Rate Limiter เพิ่มเติมได้'}`)}</pre>
           </div>
         `;
       } else if (actor.id === 'fin') {
@@ -1513,19 +1627,23 @@ async def on_payment_paid(payload: Webhook):
           </div>
         `;
       } else if (actor.id === 'pm-pond') {
-        const pendingCount = Object.values(companyState.decisionsAnswered).filter(v => !v).length;
+        const pendingSpecs = Object.values(companyState.decisionsAnswered).filter(v => !v).length;
+        const pendingApps = companyState.approvals.filter(a => a.status !== 'approved').length;
         deliverableHtml = `
           <div class="space-y-2.5">
             <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-2">
               <div class="text-xs font-semibold">สถานะจาก PM ปอนด์:</div>
               <p class="text-xs text-[var(--muted-foreground)]">
-                ${pendingCount > 0
-                  ? `บอสครับ ตอนนี้ทุกแผนกทำโครงสร้างมารอแล้ว เหลือคำถามที่ต้องให้บอสเคาะ <strong>${pendingCount} ข้อ</strong> กดเข้าห้องประชุมเพื่อตอบและสั่งงานทั้งบริษัทได้เลยครับ!`
-                  : 'บอสตอบครบทั้ง 4 ข้อแล้ว! ทุกแผนกกำลังซิงค์สเปกจริงและพร้อมเปิดหน้าร้านขายโดเมนแล้วครับ'}
+                บอสครับ ตอนนี้มีสเปกหลักรอเคาะ <strong>${pendingSpecs} ข้อ</strong> และงานที่ทีมส่งมาให้บอสตรวจรับ <strong>${pendingApps} รายการ</strong>
               </p>
-              <button id="pm-go-meeting-btn" type="button" class="w-full py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">
-                เข้าห้องประชุมคุยกับ PM ปอนด์และเฮดทุกทีม →
-              </button>
+              <div class="flex gap-2">
+                <button id="pm-go-meeting-btn" type="button" class="flex-1 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">
+                  ไปห้องประชุมถาม-ตอบ →
+                </button>
+                <button id="pm-go-tasks-btn" type="button" class="flex-1 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer">
+                  ตรวจรับงาน (${pendingApps}) →
+                </button>
+              </div>
             </div>
           </div>
         `;
@@ -1570,24 +1688,71 @@ async def on_payment_paid(payload: Webhook):
         </div>
 
         ${deliverableHtml}
+
+        ${myApprovals.length > 0 ? `
+          <div class="pt-2 border-t border-[var(--border)] space-y-1.5">
+            <div class="text-xs font-semibold">สถานะส่งงานให้บอสตรวจของ ${actor.name}:</div>
+            ${myApprovals.map(a => `
+              <div class="p-2 rounded bg-[var(--background)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+                <span class="truncate">${escapeHtml(a.title)}</span>
+                <span class="shrink-0 px-2 py-0.5 rounded text-xs font-semibold ${
+                  a.status === 'approved' ? 'bg-[var(--success)]/15 text-[var(--success)]' :
+                  a.status === 'revision' ? 'bg-[var(--warning)]/20 text-[var(--warning)]' :
+                  'bg-[var(--secondary)] text-[var(--foreground)]'
+                }">${a.status === 'approved' ? 'อนุมัติแล้ว' : a.status === 'revision' ? 'กำลังแก้' : 'รอตรวจ'}</span>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
       `;
 
-      // Bind inspector dynamic events
-      const openStoreBtn = document.getElementById('ins-open-store');
-      if (openStoreBtn) openStoreBtn.addEventListener('click', () => { setActiveMode('storefront'); renderAll(); });
+      const toggleQaBtn = document.getElementById('toggle-qa-sandbox');
+      if (toggleQaBtn) {
+        toggleQaBtn.addEventListener('click', () => {
+          companyState.qaSandboxOpen = !companyState.qaSandboxOpen;
+          renderInspector();
+        });
+      }
+
+      const storeSearchForm = document.getElementById('store-search-form');
+      if (storeSearchForm) {
+        storeSearchForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const raw = document.getElementById('store-search-input').value.trim().toLowerCase();
+          if (!raw) return;
+          const cleanRoot = raw.replace(/\.(com|net|org|io|ai|in\.th|co\.th)$/i, '').replace(/[^a-z0-9-]/g, '');
+          if (!cleanRoot) return;
+          companyState.lastSearchRoot = cleanRoot;
+          const resultsEl = document.getElementById('store-results');
+          resultsEl.innerHTML = `<div class="text-xs text-[var(--muted-foreground)]">กำลังเทสยิง /api/check สำหรับ ${cleanRoot}.* ...</div>`;
+          const checks = await Promise.all(
+            getPricingSnapshot().tlds.map(async t => {
+              const status = await checkLiveDomainAvailability(`${cleanRoot}${t.tld}`);
+              return { ...t, ...status };
+            })
+          );
+          companyState.lastSearchResults = checks;
+          addActivity('บอส (QA)', 'QA Test', `เทสระบบค้นหาโดเมนของ Pixel & Bolt: ${cleanRoot}.*`);
+          renderInspector();
+          renderActivityFeed();
+        });
+      }
 
       const pmMeetingBtn = document.getElementById('pm-go-meeting-btn');
-      if (pmMeetingBtn) pmMeetingBtn.addEventListener('click', () => { toggleMeetingSummon(true); });
+      if (pmMeetingBtn) pmMeetingBtn.addEventListener('click', () => { setActiveMode('meeting'); renderAll(); });
+
+      const pmTasksBtn = document.getElementById('pm-go-tasks-btn');
+      if (pmTasksBtn) pmTasksBtn.addEventListener('click', () => { setActiveMode('tasks'); renderAll(); });
 
       const boltBtn = document.getElementById('bolt-test-btn');
       if (boltBtn) {
         boltBtn.addEventListener('click', async () => {
           const inp = document.getElementById('bolt-test-input').value.trim();
           const out = document.getElementById('bolt-test-output');
-          out.textContent = `กำลังเรียก Cloudflare DoH + RDAP สำหรับ ${inp}...`;
+          out.textContent = `กำลังเรียก /api/check + Cloudflare DoH สำหรับ ${inp}...`;
           const res = await checkLiveDomainAvailability(inp);
           out.textContent = JSON.stringify(res, null, 2);
-          addActivity('Bolt', 'Backend', `ทดสอบเช็คโดเมนจริง ${res.domain} → ${res.available ? 'ว่าง' : 'ไม่ว่าง'}`);
+          addActivity('Bolt', 'Backend', `บอสเทส API เช็คโดเมน ${res.domain} → ${res.available ? 'ว่าง' : 'ไม่ว่าง'}`);
           renderActivityFeed();
         });
       }
@@ -1613,166 +1778,64 @@ async def on_payment_paid(payload: Webhook):
     function renderMeetingRoom() {
       const container = document.getElementById('panel-meeting');
       const heads = charActors.filter(c => c.isHead);
-      const snap = getPricingSnapshot();
+      const pendingSpecs = Object.values(companyState.decisionsAnswered).filter(v => !v).length;
 
       container.innerHTML = `
         <div class="space-y-3">
-          <!-- Attendance Chips -->
-          <div>
-            <div class="text-xs font-semibold mb-1.5 flex items-center justify-between">
-              <span>หัวหน้าทีมที่ถูกเรียกเข้าห้องประชุม (คลิกเพื่อเรียก/ส่งกลับโต๊ะ):</span>
-              <span class="text-[var(--muted-foreground)] tabular-nums">${companyState.summonedHeadIds.length}/6 คน</span>
-            </div>
-            <div class="flex flex-wrap gap-1.5">
-              ${heads.map(h => {
-                const present = companyState.summonedHeadIds.includes(h.id);
-                return `
-                  <button type="button" data-toggle-head="${h.id}"
-                    class="px-2 py-1 rounded-md text-xs border cursor-pointer flex items-center gap-1 ${
-                      present
-                        ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent font-medium'
-                        : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)]'
-                    }">
-                    <span>${present ? '✓' : '+'}</span>
-                    <span>${h.name}</span>
-                  </button>
-                `;
-              }).join('')}
-            </div>
-          </div>
-
-          <!-- PM Pond's 4 Owner Decision Questions -->
-          <div class="space-y-2.5">
-            <div class="text-xs font-bold flex items-center gap-1.5">
-              <span>📋</span>
-              <span>คำถามจาก PM ปอนด์ ถึงบอส (คลิกเลือกแล้วทุกทีมจะอัปเดตงานจริงทันที)</span>
-            </div>
-
-            <!-- Question 1: Registrar SaaS -->
-            <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-1.5">
-              <div class="text-xs font-semibold flex items-center justify-between">
-                <span>1. เลือก SaaS จดโดเมนแทน ICANN (Backend + Finance)</span>
-                <span class="text-xs ${companyState.decisionsAnswered.registrar ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">${companyState.decisionsAnswered.registrar ? '✓ อนุมัติแล้ว' : 'รอตัดสินใจ'}</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                <button type="button" data-decide="registrar:openprovider" class="text-left p-2 rounded border text-xs cursor-pointer ${companyState.registrar === 'openprovider' ? 'border-[var(--primary)] bg-[var(--card)] font-semibold' : 'border-[var(--border)] opacity-80'}">
-                  Openprovider Membership<br/><span class="text-[var(--muted-foreground)] font-normal">ทุนราคาโรงงาน $10.44 (~360฿)</span>
-                </button>
-                <button type="button" data-decide="registrar:resellerclub" class="text-left p-2 rounded border text-xs cursor-pointer ${companyState.registrar === 'resellerclub' ? 'border-[var(--primary)] bg-[var(--card)] font-semibold' : 'border-[var(--border)] opacity-80'}">
-                  ResellerClub Prepaid<br/><span class="text-[var(--muted-foreground)] font-normal">ไม่มีรายเดือน เติมเครดิต ~386฿</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Question 2: Pricing Strategy -->
-            <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-1.5">
-              <div class="text-xs font-semibold flex items-center justify-between">
-                <span>2. กลยุทธ์ตั้งราคาขาย .com (Marketing + Finance)</span>
-                <span class="text-xs ${companyState.decisionsAnswered.pricing ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">${companyState.decisionsAnswered.pricing ? '✓ อนุมัติแล้ว' : 'รอตัดสินใจ'}</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
-                <button type="button" data-decide="pricing:low_price" class="text-left p-2 rounded border text-xs cursor-pointer ${companyState.pricingStrategy === 'low_price' ? 'border-[var(--primary)] bg-[var(--card)] font-semibold' : 'border-[var(--border)] opacity-80'}">
-                  399฿/ปี<br/><span class="text-[var(--muted-foreground)] font-normal">ถูกกว่าเจ้าอื่นชัดเจน</span>
-                </button>
-                <button type="button" data-decide="pricing:bundle_99" class="text-left p-2 rounded border text-xs cursor-pointer ${companyState.pricingStrategy === 'bundle_99' ? 'border-[var(--primary)] bg-[var(--card)] font-semibold' : 'border-[var(--border)] opacity-80'}">
-                  99฿ พ่วงทำเว็บ<br/><span class="text-[var(--muted-foreground)] font-normal">ขายปลีก 429฿/ปี</span>
-                </button>
-                <button type="button" data-decide="pricing:premium_dns" class="text-left p-2 rounded border text-xs cursor-pointer ${companyState.pricingStrategy === 'premium_dns' ? 'border-[var(--primary)] bg-[var(--card)] font-semibold' : 'border-[var(--border)] opacity-80'}">
-                  450฿ + DNS<br/><span class="text-[var(--muted-foreground)] font-normal">กำไรสูง ~81฿/ใบ</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Question 3: Payment & Tax -->
-            <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-1.5">
-              <div class="text-xs font-semibold flex items-center justify-between">
-                <span>3. ระบบจ่ายเงิน &amp; ภาษี (Finance + Mint)</span>
-                <span class="text-xs ${companyState.decisionsAnswered.payment ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">${companyState.decisionsAnswered.payment ? '✓ อนุมัติแล้ว' : 'รอตัดสินใจ'}</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                <button type="button" data-decide="payment:promptpay_card" class="text-left p-2 rounded border text-xs cursor-pointer ${companyState.paymentFlow === 'promptpay_card' ? 'border-[var(--primary)] bg-[var(--card)] font-semibold' : 'border-[var(--border)] opacity-80'}">
-                  PromptPay QR (1.65%) + บัตรเครดิต
-                </button>
-                <button type="button" data-decide="payment:promptpay_wht" class="text-left p-2 rounded border text-xs cursor-pointer ${companyState.paymentFlow === 'promptpay_wht' ? 'border-[var(--primary)] bg-[var(--card)] font-semibold' : 'border-[var(--border)] opacity-80'}">
-                  PromptPay + โอนบัญชี + หัก ณ ที่จ่าย 3%
-                </button>
-              </div>
-            </div>
-
-            <!-- Question 4: MVP Scope -->
-            <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-1.5">
-              <div class="text-xs font-semibold flex items-center justify-between">
-                <span>4. ขอบเขตเว็บเฟสแรก (Frontend + DB)</span>
-                <span class="text-xs ${companyState.decisionsAnswered.mvp ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">${companyState.decisionsAnswered.mvp ? '✓ อนุมัติแล้ว' : 'รอตัดสินใจ'}</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                <button type="button" data-decide="mvp:core_store" class="text-left p-2 rounded border text-xs cursor-pointer ${companyState.mvpScope === 'core_store' ? 'border-[var(--primary)] bg-[var(--card)] font-semibold' : 'border-[var(--border)] opacity-80'}">
-                  ค้นหา + ตะกร้า + จ่ายเงินจดทันที
-                </button>
-                <button type="button" data-decide="mvp:full_dns" class="text-left p-2 rounded border text-xs cursor-pointer ${companyState.mvpScope === 'full_dns' ? 'border-[var(--primary)] bg-[var(--card)] font-semibold' : 'border-[var(--border)] opacity-80'}">
-                  ครบชุด + หน้าลูกค้าแก้ DNS (A/CNAME)
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Meeting Room Interactive Q&A -->
-          <div class="border border-[var(--border)] rounded-lg bg-[var(--background)] p-2.5 space-y-2.5">
+          <!-- 1. TOP PRIORITY: Boss Meeting Chat & Command Box (Always visible without scrolling) -->
+          <div class="border border-[var(--border)] rounded-lg bg-[var(--background)] p-2.5 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-1.5">
               <div class="text-xs font-bold flex items-center gap-1.5">
                 <span>💬</span>
-                <span>บทสนทนาในห้องประชุม (ถาม-ตอบกับเฮดทุกทีม):</span>
+                <span>สั่งงาน &amp; ถาม-ตอบในห้องประชุม (บอสสั่งทีมได้ทันที):</span>
               </div>
               <button id="btn-clear-chat" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">ล้างแชท</button>
             </div>
 
-            <!-- Speaker Target Selector -->
-            <div class="space-y-1">
-              <div class="text-xs text-[var(--muted-foreground)]">🎯 เลือกถามใครในห้องประชุม:</div>
-              <div class="flex flex-wrap gap-1">
-                ${[
-                  { id: 'all', label: 'ทุกทีม (Auto)' },
-                  { id: 'pm-pond', label: 'PM ปอนด์' },
-                  { id: 'fin', label: 'Fin (การเงิน)' },
-                  { id: 'bolt', label: 'Bolt (Backend)' },
-                  { id: 'pixel', label: 'Pixel (Frontend)' },
-                  { id: 'archi', label: 'Archi (Database)' },
-                  { id: 'nova', label: 'Nova (การตลาด)' },
-                  { id: 'guard', label: 'Guard (กฎหมาย/.th)' }
-                ].map(t => `
-                  <button type="button" data-chat-target="${t.id}"
-                    class="px-2 py-1 rounded text-xs border cursor-pointer transition ${
-                      companyState.chatTargetHead === t.id
-                        ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent font-semibold'
-                        : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
-                    }">${t.label}</button>
-                `).join('')}
-              </div>
+            <!-- Compact Speaker Target Bar -->
+            <div class="flex flex-wrap items-center gap-1">
+              <span class="text-xs text-[var(--muted-foreground)] mr-1">🎯 ถาม/สั่งใคร:</span>
+              ${[
+                { id: 'all', label: 'ทุกคน (Auto)' },
+                { id: 'pm-pond', label: 'PM ปอนด์' },
+                { id: 'pixel', label: 'Pixel (Frontend)' },
+                { id: 'bolt', label: 'Bolt (Backend)' },
+                { id: 'archi', label: 'Archi (DB)' },
+                { id: 'fin', label: 'Fin (การเงิน)' },
+                { id: 'nova', label: 'Nova (การตลาด)' },
+                { id: 'guard', label: 'Guard (กฎหมาย)' }
+              ].map(t => `
+                <button type="button" data-chat-target="${t.id}"
+                  class="px-2 py-0.5 rounded text-xs border cursor-pointer transition ${
+                    companyState.chatTargetHead === t.id
+                      ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent font-semibold'
+                      : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
+                  }">${t.label}</button>
+              `).join('')}
             </div>
 
-            <!-- Suggested Questions -->
-            <div class="space-y-1">
-              <div class="text-xs text-[var(--muted-foreground)]">💡 คำถามแนะนำ (คลิกเพื่อถามทันที):</div>
-              <div class="flex gap-1.5 overflow-x-auto pb-1 custom-scroll">
-                ${[
-                  'ต้องใช้เงินทุนเริ่มต้นทั้งหมดกี่บาท?',
-                  'ถ้าตั้งราคา .com ที่ 379 บาท จะได้กำไรกี่บาท?',
-                  'ถ้าลูกค้าอยากจด .co.th หรือ .in.th ต้องทำยังไง?',
-                  'ถ้าลูกค้าสแกนจ่ายเงินแล้ว แต่จดโดเมนไม่สำเร็จ ระบบทำยังไง?',
-                  'เราจะหาลูกค้า 100 เจ้าแรกจากช่องทางไหน?',
-                  'ลูกค้าย้ายโดเมนมาจาก GoDaddy มาที่เราต้องทำยังไง?',
-                  'ขอดูโครงสร้าง Database ทั้ง 5 ตารางหน่อย'
-                ].map(q => `
-                  <button type="button" data-ask-q="${escapeHtml(q)}"
+            <!-- Quick Boss Question & Command Chips -->
+            <div class="flex gap-1.5 overflow-x-auto pb-1 custom-scroll">
+              ${[
+                '❓ สรุปงานทุกแผนกตอนนี้ให้ฟังหน่อย',
+                '❓ เทียบ Openprovider vs ResellerClub แบบชัดๆ',
+                '❓ ถ้าตั้งราคา .com ที่ 379 บาท จะได้กำไรกี่บาท?',
+                '⚡ สั่ง Archi: เพิ่มตาราง coupons โค้ดส่วนลดใน Database',
+                '⚡ สั่ง Pixel & Bolt: เพิ่มระบบค้นหาโดเมนชุดใหญ่ (Bulk Search)',
+                '⚡ สั่ง Fin & Nova: ล็อกราคา .com ที่ 399฿ + โปรพ่วงเว็บ 99฿'
+              ].map(raw => {
+                const cleanQ = raw.replace(/^[❓⚡]\s*/, '');
+                return `
+                  <button type="button" data-ask-q="${escapeHtml(cleanQ)}"
                     class="shrink-0 px-2.5 py-1 rounded-full text-xs bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--foreground)] cursor-pointer transition">
-                    ${escapeHtml(q)}
+                    ${escapeHtml(raw)}
                   </button>
-                `).join('')}
-              </div>
+                `;
+              }).join('')}
             </div>
 
             <!-- Chat Messages Log -->
-            <div id="meeting-chat-log" class="space-y-2 max-h-[280px] overflow-y-auto custom-scroll pr-1">
+            <div id="meeting-chat-log" class="space-y-2 max-h-[260px] overflow-y-auto custom-scroll pr-1">
               ${companyState.meetingChat.map((m, idx) => {
                 const isBoss = m.charId === 'boss' || String(m.sender).includes('บอส');
                 return `
@@ -1809,25 +1872,106 @@ async def on_payment_paid(payload: Webhook):
               }).join('')}
               ${companyState.isChatLoading ? `
                 <div class="text-xs p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
-                  กำลังวิเคราะห์ตัวเลขและคำตอบจากหัวหน้าทีม...
+                  หัวหน้าทีมกำลังประมวลผลคำสั่งและตอบกลับ...
                 </div>
               ` : ''}
             </div>
 
-            <!-- Question Input Form -->
+            <!-- Question & Command Input Form -->
             <form id="meeting-chat-form" class="flex gap-1.5">
-              <input id="meeting-chat-input" type="text" placeholder="พิมพ์ถามทีมงานได้ทุกเรื่อง เช่น ขาย 389฿ กำไรเท่าไหร่? / .th ทำยังไง?"
+              <input id="meeting-chat-input" type="text" placeholder="พิมพ์ถามหรือสั่งงานทีม เช่น สั่ง Archi เพิ่มตาราง... / ถ้าขาย 379฿ กำไรกี่บาท?"
                 class="flex-1 px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs" />
               <button type="submit" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer shrink-0">
-                ถามทีม
+                ส่งคำสั่ง / ถาม
               </button>
             </form>
+          </div>
+
+          <!-- 2. Collapsible Core 4 Spec Decisions -->
+          <div class="border border-[var(--border)] rounded-lg bg-[var(--background)] overflow-hidden">
+            <button id="toggle-specs-collapse" type="button" class="w-full px-3 py-2 text-xs font-semibold flex items-center justify-between cursor-pointer hover:bg-[var(--card)]">
+              <span>📌 สเปกหลัก 4 ข้อที่ PM ปอนด์รอบอสเคาะ ${pendingSpecs > 0 ? `(รอตัดสินใจ ${pendingSpecs} ข้อ)` : '(✓ เคาะครบแล้ว)'}</span>
+              <span>${companyState.specsExpanded ? '▲ พับเก็บ' : '▼ กางออกเพื่อเลือก'}</span>
+            </button>
+
+            ${companyState.specsExpanded ? `
+              <div class="p-2.5 border-t border-[var(--border)] space-y-2">
+                <div class="p-2 rounded border border-[var(--border)] bg-[var(--card)] space-y-1.5">
+                  <div class="text-xs font-semibold flex justify-between">
+                    <span>1. SaaS จดโดเมนแทน ICANN</span>
+                    <span class="${companyState.decisionsAnswered.registrar ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">${companyState.decisionsAnswered.registrar ? '✓ อนุมัติแล้ว' : 'รอตัดสินใจ'}</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" data-decide="registrar:openprovider" class="text-left p-1.5 rounded border text-xs cursor-pointer ${companyState.registrar === 'openprovider' ? 'border-[var(--primary)] font-semibold' : 'border-[var(--border)] opacity-80'}">Openprovider ($10.44)</button>
+                    <button type="button" data-decide="registrar:resellerclub" class="text-left p-1.5 rounded border text-xs cursor-pointer ${companyState.registrar === 'resellerclub' ? 'border-[var(--primary)] font-semibold' : 'border-[var(--border)] opacity-80'}">ResellerClub (~$11.20)</button>
+                  </div>
+                </div>
+
+                <div class="p-2 rounded border border-[var(--border)] bg-[var(--card)] space-y-1.5">
+                  <div class="text-xs font-semibold flex justify-between">
+                    <span>2. กลยุทธ์ตั้งราคาขาย .com</span>
+                    <span class="${companyState.decisionsAnswered.pricing ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">${companyState.decisionsAnswered.pricing ? '✓ อนุมัติแล้ว' : 'รอตัดสินใจ'}</span>
+                  </div>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" data-decide="pricing:low_price" class="text-left p-1.5 rounded border text-xs cursor-pointer ${companyState.pricingStrategy === 'low_price' ? 'border-[var(--primary)] font-semibold' : 'border-[var(--border)] opacity-80'}">399฿/ปี</button>
+                    <button type="button" data-decide="pricing:bundle_99" class="text-left p-1.5 rounded border text-xs cursor-pointer ${companyState.pricingStrategy === 'bundle_99' ? 'border-[var(--primary)] font-semibold' : 'border-[var(--border)] opacity-80'}">99฿ พ่วงเว็บ</button>
+                    <button type="button" data-decide="pricing:premium_dns" class="text-left p-1.5 rounded border text-xs cursor-pointer ${companyState.pricingStrategy === 'premium_dns' ? 'border-[var(--primary)] font-semibold' : 'border-[var(--border)] opacity-80'}">450฿ + DNS</button>
+                  </div>
+                </div>
+
+                <div class="p-2 rounded border border-[var(--border)] bg-[var(--card)] space-y-1.5">
+                  <div class="text-xs font-semibold flex justify-between">
+                    <span>3. ระบบจ่ายเงิน &amp; ภาษี</span>
+                    <span class="${companyState.decisionsAnswered.payment ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">${companyState.decisionsAnswered.payment ? '✓ อนุมัติแล้ว' : 'รอตัดสินใจ'}</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" data-decide="payment:promptpay_card" class="text-left p-1.5 rounded border text-xs cursor-pointer ${companyState.paymentFlow === 'promptpay_card' ? 'border-[var(--primary)] font-semibold' : 'border-[var(--border)] opacity-80'}">PromptPay + บัตร</button>
+                    <button type="button" data-decide="payment:promptpay_wht" class="text-left p-1.5 rounded border text-xs cursor-pointer ${companyState.paymentFlow === 'promptpay_wht' ? 'border-[var(--primary)] font-semibold' : 'border-[var(--border)] opacity-80'}">PromptPay + WHT 3%</button>
+                  </div>
+                </div>
+
+                <div class="p-2 rounded border border-[var(--border)] bg-[var(--card)] space-y-1.5">
+                  <div class="text-xs font-semibold flex justify-between">
+                    <span>4. ขอบเขตเว็บเฟสแรก</span>
+                    <span class="${companyState.decisionsAnswered.mvp ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">${companyState.decisionsAnswered.mvp ? '✓ อนุมัติแล้ว' : 'รอตัดสินใจ'}</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" data-decide="mvp:core_store" class="text-left p-1.5 rounded border text-xs cursor-pointer ${companyState.mvpScope === 'core_store' ? 'border-[var(--primary)] font-semibold' : 'border-[var(--border)] opacity-80'}">ค้นหา + จ่ายเงินจด</button>
+                    <button type="button" data-decide="mvp:full_dns" class="text-left p-1.5 rounded border text-xs cursor-pointer ${companyState.mvpScope === 'full_dns' ? 'border-[var(--primary)] font-semibold' : 'border-[var(--border)] opacity-80'}">ครบชุด + แก้ DNS เอง</button>
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- 3. Compact Head Attendance Bar -->
+          <div class="flex flex-wrap items-center gap-1.5 pt-1">
+            <span class="text-xs text-[var(--muted-foreground)]">ในห้องประชุม (${companyState.summonedHeadIds.length}/6):</span>
+            ${heads.map(h => {
+              const present = companyState.summonedHeadIds.includes(h.id);
+              return `
+                <button type="button" data-toggle-head="${h.id}"
+                  class="px-2 py-0.5 rounded text-xs border cursor-pointer ${
+                    present
+                      ? 'bg-[var(--secondary)] text-[var(--foreground)] border-[var(--primary)]/50 font-medium'
+                      : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)]'
+                  }">${present ? '✓' : '+'} ${h.name}</button>
+              `;
+            }).join('')}
           </div>
         </div>
       `;
 
       const chatLogEl = document.getElementById('meeting-chat-log');
       if (chatLogEl) chatLogEl.scrollTop = chatLogEl.scrollHeight;
+
+      const specsToggle = document.getElementById('toggle-specs-collapse');
+      if (specsToggle) {
+        specsToggle.addEventListener('click', () => {
+          companyState.specsExpanded = !companyState.specsExpanded;
+          renderMeetingRoom();
+        });
+      }
 
       container.querySelectorAll('[data-toggle-head]').forEach(btn => {
         btn.addEventListener('click', () => toggleHeadAttendance(btn.dataset.toggleHead));
@@ -1855,7 +1999,7 @@ async def on_payment_paid(payload: Webhook):
       if (clearChatBtn) {
         clearChatBtn.addEventListener('click', () => {
           companyState.meetingChat = [
-            { charId: 'pm-pond', sender: 'PM ปอนด์', role: 'Project Manager', time: new Date().toTimeString().slice(0, 5), text: 'พร้อมรับคำถามใหม่ครับบอส! เลือกถามเฉพาะแผนกหรือถามรวมทุกทีมได้เลยครับ', followups: ['ต้องใช้เงินทุนเริ่มต้นทั้งหมดกี่บาท?', 'ถ้าตั้งราคา .com ที่ 379 บาท จะได้กำไรกี่บาท?'] }
+            { charId: 'pm-pond', sender: 'PM ปอนด์', role: 'Project Manager', time: new Date().toTimeString().slice(0, 5), text: 'พร้อมรับคำสั่งและคำถามใหม่ครับบอส!', followups: ['สรุปงานทุกแผนกตอนนี้ให้ฟังหน่อย', 'สั่ง Archi: เพิ่มตาราง coupons โค้ดส่วนลดใน Database'] }
           ];
           renderMeetingRoom();
         });
@@ -1868,23 +2012,23 @@ async def on_payment_paid(payload: Webhook):
           if (key === 'registrar') {
             companyState.registrar = val;
             companyState.decisionsAnswered.registrar = true;
-            addActivity('Bolt', 'Backend', `สลับ Endpoint หลังบ้านเป็น ${val === 'openprovider' ? 'Openprovider v1beta' : 'ResellerClub HTTP API'}`);
+            addActivity('Bolt', 'Backend', `บอสเคาะใช้ ${val === 'openprovider' ? 'Openprovider' : 'ResellerClub'}`);
             companyState.meetingChat.push({ charId: 'bolt', sender: 'Bolt (Backend)', role: 'Backend Lead', time: 'ตอนนี้', text: `รับทราบครับบอส! สลับ SDK และ Webhook หลังบ้านไปใช้ ${val === 'openprovider' ? 'Openprovider' : 'ResellerClub'} เรียบร้อยครับ` });
           } else if (key === 'pricing') {
             companyState.pricingStrategy = val;
             companyState.decisionsAnswered.pricing = true;
-            addActivity('Nova', 'Marketing', `อัปเดตแคมเปญและป้ายราคาหน้าร้านตามกลยุทธ์ ${val}`);
-            companyState.meetingChat.push({ charId: 'nova', sender: 'Fin & Nova', role: 'Finance & Marketing', time: 'ตอนนี้', text: `อัปเดตตารางราคาขาย .com และคำนวณ Margin ใหม่เรียบร้อยครับ สามารถกดดูในแท็บเว็บขายโดเมนได้เลย!` });
+            addActivity('Nova', 'Marketing', `บอสเคาะกลยุทธ์ราคา ${val}`);
+            companyState.meetingChat.push({ charId: 'nova', sender: 'Fin & Nova', role: 'Finance & Marketing', time: 'ตอนนี้', text: `อัปเดตตารางราคาขาย .com และคำนวณ Margin ใหม่เรียบร้อยครับ!` });
           } else if (key === 'payment') {
             companyState.paymentFlow = val;
             companyState.decisionsAnswered.payment = true;
-            addActivity('Mint', 'Finance', `เปิดระบบ ${val === 'promptpay_wht' ? 'หัก ณ ที่จ่าย 3% + โอนบริษัท' : 'PromptPay QR + บัตรเครดิต'}`);
+            addActivity('Mint', 'Finance', `บอสเคาะระบบจ่ายเงิน ${val}`);
             companyState.meetingChat.push({ charId: 'fin', sender: 'Fin (CFO)', role: 'Finance Head', time: 'ตอนนี้', text: `ตั้งค่า Flow รับเงินเป็น ${val === 'promptpay_wht' ? 'PromptPay + รองรับหัก ณ ที่จ่าย 3%' : 'PromptPay QR อัตโนมัติ (1.65%)'} แล้วครับ` });
           } else if (key === 'mvp') {
             companyState.mvpScope = val;
             companyState.decisionsAnswered.mvp = true;
-            addActivity('Pixel & Archi', 'Engineering', `ล็อก Scope เฟส 1: ${val === 'full_dns' ? 'รวม Dashboard จัดการ DNS' : 'Storefront + Checkout'}`);
-            companyState.meetingChat.push({ charId: 'pixel', sender: 'Pixel & Archi', role: 'Frontend & DB', time: 'ตอนนี้', text: `รับทราบครับบอส! ${val === 'full_dns' ? 'เปิดหน้าจัดการ DNS (A/CNAME/TXT) ในเว็บ Demo ให้ลองแล้วครับ' : 'โฟกัสความเร็วหน้าค้นหาและจ่ายเงินจบใน 1 นาทีครับ'}` });
+            addActivity('Pixel & Archi', 'Engineering', `บอสเคาะ Scope เฟส 1: ${val}`);
+            companyState.meetingChat.push({ charId: 'pixel', sender: 'Pixel & Archi', role: 'Frontend & DB', time: 'ตอนนี้', text: `รับทราบครับบอส! ล็อก Scope เฟส 1 ตามที่สั่งเรียบร้อยครับ` });
           }
           renderAll();
         });
@@ -1899,6 +2043,49 @@ async def on_payment_paid(payload: Webhook):
         input.value = '';
         askMeetingQuestion(msg);
       });
+    }
+
+    function dispatchBossTask(charId, taskTitle, patchType = null, deliverableTitle = null) {
+      const actor = charActors.find(c => c.id === charId) || charActors[0];
+      actor.currentTask = taskTitle;
+      actor.tickers.unshift(taskTitle.slice(0, 38));
+      actor.activeTaskProgress = 12;
+      actor.activeSpeech = `กำลังทำ: ${taskTitle.slice(0, 26)}`;
+      actor.speechUntil = performance.now() + 7000;
+
+      if (patchType && Object.prototype.hasOwnProperty.call(companyState.codePatches, patchType)) {
+        companyState.codePatches[patchType] = true;
+      }
+
+      const id = `task_${Date.now()}_${Math.floor(Math.random() * 999)}`;
+      companyState.approvals.unshift({
+        id,
+        charId: actor.id,
+        ownerName: `${actor.name} (${actor.dept})`,
+        title: deliverableTitle || taskTitle,
+        summary: `งานสั่งตรงจากบอส — อัปเดตในหน้าจอโค้ดของ ${actor.name} แล้ว`,
+        status: 'pending',
+        revisionNote: ''
+      });
+      addActivity('👑 บอสสั่งงาน', actor.dept, `มอบหมาย "${taskTitle}" ให้ ${actor.name}`);
+    }
+
+    function applyTaskMutation(mutation) {
+      if (!mutation || !mutation.assignTo) return;
+      if (mutation.codePatchType === 'lock_399_bundle99') {
+        companyState.pricingStrategy = 'bundle_99';
+        companyState.customComRetail = Number(mutation.value || 399);
+        companyState.decisionsAnswered.pricing = true;
+      } else if (mutation.codePatchType === 'set_com_price' && mutation.value) {
+        companyState.customComRetail = Number(mutation.value);
+        companyState.decisionsAnswered.pricing = true;
+      }
+      dispatchBossTask(
+        mutation.assignTo,
+        mutation.taskTitle,
+        mutation.codePatchType,
+        mutation.deliverableTitle
+      );
     }
 
     function handleMeetingAction(action) {
@@ -1921,11 +2108,28 @@ async def on_payment_paid(payload: Webhook):
       } else if (action.type === 'inspect_char') {
         companyState.selectedCharId = action.value;
         setActiveMode('inspector');
+      } else if (action.type === 'open_tasks') {
+        setActiveMode('tasks');
       } else if (action.type === 'open_storefront') {
-        setActiveMode('storefront');
+        companyState.selectedCharId = 'pixel';
+        companyState.qaSandboxOpen = true;
+        setActiveMode('inspector');
       }
       renderAll();
     }
+
+    const CHAR_META_CLIENT = {
+      'pm-pond': { charId: 'pm-pond', sender: 'PM ปอนด์', role: 'Project Manager' },
+      'fin': { charId: 'fin', sender: 'Fin (CFO)', role: 'Head of Finance' },
+      'mint': { charId: 'mint', sender: 'Mint', role: 'Accounting & Tax' },
+      'bolt': { charId: 'bolt', sender: 'Bolt', role: 'Backend Lead' },
+      'pixel': { charId: 'pixel', sender: 'Pixel', role: 'Frontend Lead' },
+      'archi': { charId: 'archi', sender: 'Archi', role: 'Database Architect' },
+      'cloudy': { charId: 'cloudy', sender: 'Cloudy', role: 'DevOps & DNS Infra' },
+      'nova': { charId: 'nova', sender: 'Nova (CMO)', role: 'Head of Marketing' },
+      'sky': { charId: 'sky', sender: 'Sky', role: 'Customer Success' },
+      'guard': { charId: 'guard', sender: 'Guard', role: 'Legal & ICANN Compliance' }
+    };
 
     function localMeetingQaEngine(question, targetHead) {
       const q = String(question || '').trim();
@@ -1946,179 +2150,136 @@ async def on_payment_paid(payload: Webhook):
         return { fx, isOp, usd, wholesale, retail, vat, total, fee, profit, monthlyFee, breakEven, regName: isOp ? 'Openprovider (ราคาทุนโรงงาน)' : 'ResellerClub Prepaid' };
       };
 
-      const isStartupCapital = /ทุนเริ่มต้น|ใช้เงิน|งบ|มัดจำ|ลงทุน|เท่าไหร่.*เริ่ม|เริ่ม.*กี่บาท/i.test(q);
-      const isFxQuestion = /ดอลลาร์|ค่าเงิน|fx|usd|บาท.*ต่อ.*ดอล/i.test(q);
-      const isVolumeTarget = /กี่โดเมน|เป้า|เดือนละ|ยอดขาย|คุ้มทุน/i.test(q);
-      const isPriceOrProfit = /ราคา|กำไร|ขาดทุน|ขายที่|ตั้งราคา|ต้นทุน|ถูกกว่า/i.test(q);
-      const isTaxQuestion = /ภาษี|vat|หัก ณ ที่จ่าย|wht|ใบกำกับ|นิติบุคคล/i.test(q);
-      const isThDomain = /\.th|co\.th|in\.th|thnic|ภ\.พ\.|เอกสาร/i.test(q);
-      const isFailureOrRace = /ไม่สำเร็จ|จ่ายเงินแล้ว|ล้มเหลว|ซ้ำ|ค้าง|คืนเงิน|refund|error|พัง|race/i.test(q);
-      const isBackendDns = /api|backend|rdap|doh|webhook|dns|nameserver|ssl|cloudflare|openprovider|resellerclub/i.test(q);
-      const isDbQuestion = /database|db|ฐานข้อมูล|ตาราง|sql|postgres|schema|ข้อมูล/i.test(q);
-      const isTransferQuestion = /ย้าย|transfer|epp|godaddy|namecheap|hostatom/i.test(q);
-      const isMarketingQuestion = /หาลูกค้า|การตลาด|โฆษณา|โปร|แคมเปญ|seo|100|เจ้าแรก|ขายยังไง/i.test(q);
-      const isFrontendQuestion = /หน้าเว็บ|ui|ux|มือถือ|frontend|ออกแบบ|ตะกร้า|qr/i.test(q);
+      const isCommand = /^(สั่ง|ให้|เพิ่ม|แก้|เปลี่ยน|ทำ|สร้าง|ล็อก|ปรับ|เปิด|ปิด|ใส่)/i.test(q) ||
+        /(สั่ง\s*(archi|pixel|bolt|fin|nova|cloudy|guard|mint|pm)|เพิ่มตาราง|เพิ่มฟีเจอร์|เพิ่มระบบ|ล็อกราคา|แก้โค้ด)/i.test(q);
+      const isStatusReport = /สรุปงาน|ความคืบหน้า|ใครทำอะไร|สถานะทุกแผนก|status/i.test(q);
+      const isCompareRegistrar = /เทียบ.*openprovider.*resellerclub|openprovider.*vs.*resellerclub|เลือกเจ้าไหนดี/i.test(q);
 
-      if (isStartupCapital || (targetHead === 'fin' && /ทุน|เริ่ม/i.test(q))) {
-        return [{
-          charId: 'fin', sender: 'Fin (CFO)', role: 'Head of Finance',
-          text: 'สรุปงบเริ่มต้นจริงที่บอสต้องเตรียมมี 3 ก้อนครับ:\n1) ค่ามัดจำ Registrar: Openprovider เติมเครดิต ~1,500–2,000฿ + ค่าสมาชิก ~$9.90/เดือน (~342฿) | ResellerClub เติมเครดิต ~3,000฿ (ไม่มีรายเดือน)\n2) PromptPay QR (Omise/Stripe): ค่าเปิด 0฿ หักค่าธรรมเนียมเฉพาะตอนขายได้ 1.65%\n3) Vercel + PostgreSQL: 0฿/เดือน ช่วงเริ่มต้น\nรวมใช้ทุนหมุนเวียนเริ่มต้น ~2,000–3,500 บาท ก็เปิดขายจริงได้ทันทีครับ!',
-          canvasSpeech: 'ทุนเริ่มต้น ~2,000–3,500฿ เปิดร้านได้เลย!',
-          action: null,
-          followups: ['ถ้าขาย .com ราคา 399 บาท กี่โดเมนถึงคืนทุน?', 'ถ้าตั้งราคา .com ที่ 379 บาท จะได้กำไรกี่บาท?']
-        }];
+      if (isCommand) {
+        if (/คูปอง|coupon|ส่วนลด/i.test(q)) {
+          return {
+            taskMutation: { assignTo: 'archi', taskTitle: q, codePatchType: 'add_coupons_table', deliverableTitle: 'ตาราง discount_coupons (PostgreSQL)' },
+            replies: [
+              { ...CHAR_META_CLIENT['pm-pond'], text: 'รับทราบคำสั่งครับบอส! ผมจ่ายงานให้ Archi เพิ่มตาราง discount_coupons เข้า PostgreSQL แล้วครับ', canvasSpeech: 'สั่ง DB เพิ่มตารางคูปองแล้ว!' },
+              { ...CHAR_META_CLIENT.archi, text: 'Archi เพิ่มตาราง discount_coupons (code, discount_type, discount_value, max_uses, expires_at) เข้า database/schema.sql และส่งเข้าคิวรอบอสตรวจรับแล้วครับ', canvasSpeech: 'เพิ่มตาราง discount_coupons แล้ว!', action: { label: '👁️ ดูโค้ด SQL ใหม่ของ Archi', type: 'inspect_char', value: 'archi' } }
+            ]
+          };
+        }
+        if (/bulk|ชุดใหญ่|หลายโดเมน/i.test(q)) {
+          return {
+            taskMutation: { assignTo: 'pixel', taskTitle: q, codePatchType: 'add_bulk_search_ui', deliverableTitle: 'ระบบค้นหาโดเมนชุดใหญ่ (Bulk Search UI + API)' },
+            replies: [
+              { ...CHAR_META_CLIENT.pixel, text: 'Pixel & Bolt รับคำสั่งครับ! เพิ่มคอมโพเนนต์ <BulkDomainTextarea maxDomains={20} /> และ API /api/domains/bulk-check ให้แล้วครับ', canvasSpeech: 'เพิ่ม Bulk Search 20 ชื่อแล้ว!', action: { label: '👁️ ดูโค้ดใหม่ของ Pixel', type: 'inspect_char', value: 'pixel' } }
+            ]
+          };
+        }
+        if (/ล็อกราคา|ตั้งราคา|ปรับราคา|เปลี่ยนราคา/i.test(q) && /399|99|429|450/i.test(q)) {
+          const tp = nums.find(n => n >= 350 && n <= 650) || 399;
+          const useBundle = /99/.test(q);
+          const s = calcAt(tp);
+          return {
+            taskMutation: { assignTo: 'fin', taskTitle: q, codePatchType: useBundle ? 'lock_399_bundle99' : 'set_com_price', value: tp, deliverableTitle: `ล็อกราคา .com ${tp}฿` },
+            replies: [
+              { ...CHAR_META_CLIENT.fin, text: `Fin อัปเดตตารางราคา .com เป็น ${s.retail}฿/ปี (กำไรสุทธิ +${s.profit.toFixed(2)}฿/โดเมน)${useBundle ? ' พร้อมเปิดโปรพ่วงเว็บปีแรก 99฿' : ''} แล้วครับ!`, canvasSpeech: `ล็อกราคา ${s.retail}฿ แล้ว!`, action: { label: '👁️ ตรวจตารางกำไรของ Fin', type: 'inspect_char', value: 'fin' } }
+            ]
+          };
+        }
+        if (/rate limit|กันบอท|line|แจ้งเตือน|cron/i.test(q)) {
+          return {
+            taskMutation: { assignTo: 'cloudy', taskTitle: q, codePatchType: 'add_rate_limit_api', deliverableTitle: 'Rate Limiter + LINE OA Alert Automation' },
+            replies: [
+              { ...CHAR_META_CLIENT.cloudy, text: 'Cloudy ตั้ง Rate Limit 30 req/min ต่อ IP และผูก Webhook แจ้งเตือน LINE OA เรียบร้อยครับ!', canvasSpeech: 'เปิด Rate Limit + LINE Alert แล้ว!', action: { label: '👁️ ดู Config ของ Cloudy', type: 'inspect_char', value: 'cloudy' } }
+            ]
+          };
+        }
+
+        let assignee = targetHead !== 'all' && CHAR_META_CLIENT[targetHead] ? targetHead : 'pm-pond';
+        if (assignee === 'pm-pond') {
+          if (/ตาราง|database|db|sql/i.test(q)) assignee = 'archi';
+          else if (/ui|หน้าเว็บ|ปุ่ม|frontend/i.test(q)) assignee = 'pixel';
+          else if (/api|backend|webhook/i.test(q)) assignee = 'bolt';
+          else if (/ราคา|กำไร|ทุน/i.test(q)) assignee = 'fin';
+          else if (/ตลาด|โปร|โฆษณา/i.test(q)) assignee = 'nova';
+        }
+        const m = CHAR_META_CLIENT[assignee] || CHAR_META_CLIENT['pm-pond'];
+        return {
+          taskMutation: { assignTo: assignee, taskTitle: q, codePatchType: 'custom_task', deliverableTitle: q },
+          replies: [
+            { ...CHAR_META_CLIENT['pm-pond'], text: `รับทราบคำสั่ง "${q}" ครับบอส! สร้าง Task ให้ ${m.sender} และส่งเข้าคิวรอบอสตรวจรับแล้วครับ`, canvasSpeech: `สั่งงานให้ ${m.sender} แล้ว!`, action: { label: '📋 เปิดดูคิวงานที่เพิ่งสั่ง', type: 'open_tasks', value: true } }
+          ]
+        };
       }
 
+      if (isStatusReport) {
+        return {
+          taskMutation: null,
+          replies: [{
+            ...CHAR_META_CLIENT['pm-pond'],
+            text: `สรุปงานทุกแผนกตอนนี้ครับบอส:\n• Engineering (Pixel/Bolt/Archi/Cloudy): DB 5 ตาราง + API เช็คโดเมน + PromptPay Webhook พร้อมแล้ว\n• การเงิน (Fin/Mint): ต้นทุน ${snap.wholesaleThb}฿ ราคาขาย ${snap.retailCom}฿ กำไร +${snap.netProfit.toFixed(2)}฿/โดเมน\n• การตลาด & กฎหมาย (Nova/Guard): แผนเทียบคู่แข่ง + กฎหมาย .co.th/.in.th พร้อมครับ\nมีงานส่งเข้าคิวรอบอสตรวจรับ ${companyState.approvals.filter(a => a.status !== 'approved').length} รายการครับ`,
+            canvasSpeech: 'ทุกแผนกพร้อม — รอบอสตรวจรับงาน!',
+            action: { label: '📋 เปิดแท็บตรวจรับงาน', type: 'open_tasks', value: true },
+            followups: ['สั่ง Archi: เพิ่มตาราง coupons โค้ดส่วนลดใน Database', 'ถ้าตั้งราคา .com ที่ 379 บาท จะได้กำไรกี่บาท?']
+          }]
+        };
+      }
+
+      if (isCompareRegistrar) {
+        return {
+          taskMutation: null,
+          replies: [{
+            ...CHAR_META_CLIENT.fin,
+            text: 'เทียบ Openprovider vs ResellerClub:\n• Openprovider Membership: ต้นทุน .com $10.44 (~360฿) ถูกสุดเท่าทุนโรงงาน เหมาะทำราคา 399฿ แข่งตลาด มีค่ารายเดือน $9.90 (~342฿) จุดคุ้มทุน 11 โดเมน/เดือน\n• ResellerClub Prepaid: ต้นทุน .com ~$11.20 (~386฿) ไม่มีค่ารายเดือน เติมเครดิต ~3,000฿ เหมาะกับเริ่มต้นไม่มีค่าใช้จ่ายรายเดือนครับ',
+            canvasSpeech: 'Openprovider ถูกกว่า ~26฿/โดเมน',
+            followups: ['ต้องใช้เงินทุนเริ่มต้นทั้งหมดกี่บาท?', 'ถ้าตั้งราคา .com ที่ 379 บาท จะได้กำไรกี่บาท?']
+          }]
+        };
+      }
+
+      const isStartupCapital = /ทุนเริ่มต้น|ใช้เงิน|งบ|มัดจำ|ลงทุน|เท่าไหร่.*เริ่ม|เริ่ม.*กี่บาท/i.test(q);
+      const isFxQuestion = /ดอลลาร์|ค่าเงิน|fx|usd|บาท.*ต่อ.*ดอล/i.test(q);
+      const isPriceOrProfit = /ราคา|กำไร|ขาดทุน|ขายที่|ตั้งราคา|ต้นทุน|ถูกกว่า/i.test(q);
+      const isTaxQuestion = /ภาษี|vat|หัก ณ ที่จ่าย|wht|ใบกำกับ/i.test(q);
+      const isThDomain = /\.th|co\.th|in\.th|thnic|ภ\.พ\.|เอกสาร/i.test(q);
+      const isFailureOrRace = /ไม่สำเร็จ|จ่ายเงินแล้ว|ล้มเหลว|ซ้ำ|คืนเงิน|error|race/i.test(q);
+      const isDbQuestion = /database|db|ฐานข้อมูล|ตาราง|sql|postgres|schema/i.test(q);
+
+      if (isStartupCapital) {
+        return { taskMutation: null, replies: [{ ...CHAR_META_CLIENT.fin, text: 'งบเริ่มต้นจริงมี 3 ก้อนครับ: 1) เติมเครดิต Openprovider ~1,500–2,000฿ + สมาชิก ~342฿/ด. (หรือ ResellerClub 3,000฿ ไม่มีรายเดือน) 2) PromptPay QR เปิด 0฿ (หัก 1.65% ตอนขายได้) 3) Vercel + PostgreSQL 0฿ รวมใช้ทุนเริ่มต้น ~2,000–3,500฿ ครับ!', canvasSpeech: 'ทุนเริ่มต้น ~2,000–3,500฿!' }] };
+      }
       if (isFxQuestion && nums.length > 0) {
         const newFx = nums.find(n => n >= 25 && n <= 45) || 36;
         const s = calcAt(null, newFx);
-        return [{
-          charId: 'fin', sender: 'Fin (CFO)', role: 'Head of Finance',
-          text: `ลองจำลองเรทเงิน USD/THB = ${s.fx} บาท (${s.regName}):\n• ต้นทุน .com ($${s.usd}) = ${s.wholesale.toFixed(2)} ฿\n• ที่ราคาขาย ${s.retail}฿ (หัก QR ${s.fee.toFixed(2)}฿)\n• กำไรสุทธิเหลือ ${s.profit.toFixed(2)} ฿/โดเมน ${s.profit < 15 ? '(บางมาก แนะนำตั้ง 419฿+ เพื่อกันค่าเงินผันผวนครับ)' : '(ยังกำไรปลอดภัยครับ)'}`,
-          canvasSpeech: `เรท ${s.fx}฿ → กำไร ${s.profit.toFixed(0)}฿/โดเมน`,
-          action: { label: `⚡ จำลองเรทเงิน ${s.fx}฿ ในตัวคำนวณ`, type: 'set_fx', value: s.fx },
-          followups: ['ถ้าตั้งราคา .com ที่ 419 บาท จะได้กำไรกี่บาท?', 'ต้องใช้เงินทุนเริ่มต้นทั้งหมดกี่บาท?']
-        }];
+        return { taskMutation: null, replies: [{ ...CHAR_META_CLIENT.fin, text: `จำลอง FX = ${s.fx}฿: ต้นทุน .com ${s.wholesale.toFixed(2)}฿ ที่ราคาขาย ${s.retail}฿ จะเหลือกำไรสุทธิ ${s.profit.toFixed(2)}฿/โดเมน`, canvasSpeech: `เรท ${s.fx}฿ → กำไร ${s.profit.toFixed(0)}฿`, action: { label: `⚡ จำลองเรท ${s.fx}฿ ในตัวคำนวณ`, type: 'set_fx', value: s.fx } }] };
       }
-
-      if ((isPriceOrProfit || targetHead === 'fin') && !isTaxQuestion && !isVolumeTarget) {
+      if (isPriceOrProfit || targetHead === 'fin') {
         const p = nums.find(n => n >= 90 && n <= 3000) || null;
         const s = calcAt(p);
-        const diffMarket = 650 - s.retail;
-        const out = [{
-          charId: 'fin', sender: 'Fin (CFO)', role: 'Head of Finance',
-          text: `คำนวณราคาขาย .com ที่ ${s.retail} บาท/ปี (${s.regName}, FX ${s.fx}฿):\n• ต้นทุนจาก Registrar: ${s.wholesale.toFixed(2)} ฿ ($${s.usd})\n• ลูกค้าโอนรวม VAT 7%: ${s.total.toFixed(2)} ฿ (หัก PromptPay QR 1.65% = ${s.fee.toFixed(2)} ฿)\n• กำไรสุทธิเข้าบริษัท: ${s.profit >= 0 ? '+' : ''}${s.profit.toFixed(2)} ฿/โดเมน\n${s.isOp ? `• จุดคุ้มทุนรายเดือน (~${s.monthlyFee.toFixed(0)}฿/ด.): ${s.breakEven > 0 ? s.breakEven + ' โดเมน/เดือน' : 'ต้องตั้งราคาเกินทุนก่อนครับ'}` : '• ไม่มีค่ารายเดือน กำไรเข้าตั้งแต่วันแรกที่ขายได้'}`,
-          canvasSpeech: `ขาย ${s.retail}฿ → กำไร ${s.profit.toFixed(2)}฿`,
-          action: (p && p >= 350 && p <= 650) ? { label: `⚡ ปรับราคา .com เป็น ${s.retail}฿ ตามที่ถาม`, type: 'set_com_price', value: s.retail } : null,
-          followups: ['ต้องใช้เงินทุนเริ่มต้นทั้งหมดกี่บาท?', 'ถ้าดอลลาร์ขึ้นเป็น 36.5 บาท กำไรเหลือเท่าไหร่?']
-        }];
-        if (diffMarket > 0 && targetHead === 'all') {
-          out.push({
-            charId: 'nova', sender: 'Nova (CMO)', role: 'Head of Marketing',
-            text: `ฝั่งการตลาดเสริมครับ: ที่ ${s.retail}฿ เราถูกกว่าค่าเฉลี่ยเจ้าใหญ่ (~650฿ รวม WHOIS) ถึง ${diffMarket}฿/ปี เอาไปยิงแคมเปญ "ย้ายโดเมนมาที่เรา ประหยัดทันที ${diffMarket}฿/ปี" ได้เลยครับ!`,
-            canvasSpeech: `ถูกกว่าเจ้าอื่น ${diffMarket}฿/ปี!`,
-            action: null,
-            followups: []
-          });
-        }
-        return out;
+        return { taskMutation: null, replies: [{ ...CHAR_META_CLIENT.fin, text: `ราคาขาย ${s.retail}฿ (${s.regName}, FX ${s.fx}฿): ต้นทุน ${s.wholesale.toFixed(2)}฿ + ค่า QR ${s.fee.toFixed(2)}฿ → กำไรสุทธิ ${s.profit >= 0 ? '+' : ''}${s.profit.toFixed(2)}฿/โดเมน ${s.isOp ? `(จุดคุ้มทุน ${s.breakEven || '-'} โดเมน/ด.)` : ''}`, canvasSpeech: `ขาย ${s.retail}฿ → กำไร ${s.profit.toFixed(2)}฿`, action: (p && p >= 350 && p <= 650) ? { label: `⚡ สั่ง Fin ปรับราคา .com เป็น ${s.retail}฿`, type: 'set_com_price', value: s.retail } : null }] };
       }
-
-      if (isVolumeTarget) {
-        const targetProfit = nums.find(n => n >= 1000) || 10000;
-        const s = calcAt();
-        const per = Math.max(1, s.profit);
-        const needed = Math.ceil((targetProfit + s.monthlyFee) / per);
-        return [{
-          charId: 'fin', sender: 'Fin (CFO)', role: 'Head of Finance',
-          text: `ที่กำไรสุทธิปัจจุบัน ${s.profit.toFixed(2)}฿/โดเมน (ขาย ${s.retail}฿ ผ่าน ${s.regName}):\n• จุดคุ้มทุนค่า SaaS รายเดือน: ${s.breakEven || 1} โดเมน/เดือน\n• ถ้าอยากได้กำไรสุทธิเดือนละ ${targetProfit.toLocaleString()} บาท จากค่าโดเมนอย่างเดียว ต้องขาย ~${needed.toLocaleString()} โดเมน/เดือน\n• แต่ถ้าพ่วงแพ็กเกจทำเว็บ P.T. Tect Studio (กำไร 4,500฿+/งาน) ขายแค่ 3 โปรเจกต์ก็ทะลุเป้าแล้วครับ!`,
-          canvasSpeech: `เป้า ${targetProfit.toLocaleString()}฿ → ~${needed} โดเมน`,
-          action: null,
-          followups: ['เราจะหาลูกค้า 100 เจ้าแรกจากช่องทางไหน?', 'ถ้าตั้งราคา .com ที่ 449 บาท จะได้กำไรกี่บาท?']
-        }];
+      if (isTaxQuestion) {
+        return { taskMutation: null, replies: [{ ...CHAR_META_CLIENT.mint, text: `รองรับทั้ง VAT 7% บุคคลธรรมดา และระบบแนบใบ 50 ทวิ หัก ณ ที่จ่าย 3% สำหรับบริษัท/คลินิกครับ`, canvasSpeech: 'รองรับ VAT 7% + WHT 3%', action: { label: '⚡ เปิดโหมดรับ WHT 3%', type: 'set_payment', value: 'promptpay_wht' } }] };
       }
-
-      if (isTaxQuestion || targetHead === 'mint') {
-        return [{
-          charId: 'mint', sender: 'Mint', role: 'Accounting & Tax',
-          text: `ฝั่งบัญชีและภาษีวาง Flow ไว้ 2 แบบครับ:\n1) บุคคลทั่วไป: คำนวณ VAT 7% ในหน้า Checkout (${snap.retailCom}฿ + VAT ${snap.vat}฿ = ${snap.customerTotal}฿) ออกใบกำกับภาษีแบบย่อส่งอีเมล\n2) บริษัท/คลินิก: กรอกเลขผู้เสียภาษี + แนบใบ 50 ทวิ หัก ณ ที่จ่าย 3% (${(snap.retailCom * 0.03).toFixed(2)}฿) ระบบบันทึกใน domain_orders ให้อัตโนมัติครับ`,
-          canvasSpeech: 'รองรับ VAT 7% + หัก ณ ที่จ่าย 3%',
-          action: { label: '⚡ เปิดโหมดรับโอนบริษัท + WHT 3%', type: 'set_payment', value: 'promptpay_wht' },
-          followups: ['ต้องใช้เงินทุนเริ่มต้นทั้งหมดกี่บาท?', 'ถ้าตั้งราคา .com ที่ 399 บาท จะได้กำไรกี่บาท?']
-        }];
-      }
-
       if (isThDomain || targetHead === 'guard') {
-        return [{
-          charId: 'guard', sender: 'Guard', role: 'Legal & ICANN Compliance',
-          text: 'สำหรับโดเมนไทย (.co.th / .in.th) ต้องจดผ่านพาร์ทเนอร์ THNIC ครับ:\n• .in.th (ทุน ~500฿ ขาย ~590฿): ใช้รูปบัตรประชาชน 1 ใบ อนุมัติใน 1–24 ชม.\n• .co.th (ทุน ~759฿ ขาย ~850฿): ต้องแนบหนังสือรับรองบริษัทหรือ ภ.พ.20 ที่ชื่อตรงกับโดเมน\n• ข้อควรระวัง ICANN: โดเมนใหม่ติด Transfer Lock 60 วัน และเราจะเปิด WHOIS Privacy ฟรีให้ลูกค้า .com/.net/.ai/.io ทุกคนครับ',
-          canvasSpeech: '.co.th ใช้ ภ.พ.20 / .in.th ใช้บัตร ปชช.',
-          action: null,
-          followups: ['ลูกค้าย้ายโดเมนมาจาก GoDaddy มาที่เราต้องทำยังไง?', 'ขอดูโครงสร้าง Database ทั้ง 5 ตารางหน่อย']
-        }];
+        return { taskMutation: null, replies: [{ ...CHAR_META_CLIENT.guard, text: 'โดเมน .in.th ใช้บัตรประชาชน 1 ใบ (ทุน ~500฿ ขาย 590฿) ส่วน .co.th ใช้ ภ.พ.20/หนังสือรับรองบริษัท (ทุน ~759฿ ขาย 850฿) ผ่านพาร์ทเนอร์ THNIC ครับ', canvasSpeech: '.co.th ใช้ ภ.พ.20 / .in.th ใช้บัตร ปชช.' }] };
       }
-
-      if (isFailureOrRace) {
-        return [{
-          charId: 'bolt', sender: 'Bolt', role: 'Backend Lead',
-          text: 'เคสจ่าย PromptPay แล้วแต่ API จดโดเมนเกิด Error ระบบป้องกัน 3 ชั้นครับ:\n1) ใช้ Idempotency Key (gateway_ref) กันตัดเงินซ้ำ และบันทึกสถานะ paid_pending_retry\n2) ถ้ายิง Retry 3 ครั้งแล้วยังไม่สำเร็จ (เช่น โดนตัดหน้าจดไปเสี้ยววินาที) แจ้งเตือนเข้า LINE OA ทันที\n3) ให้ลูกค้าเลือกเปลี่ยนชื่อโดเมนใหม่ทันทีโดยไม่เสียเงินเพิ่ม หรือกดคืนเงินอัตโนมัติภายใน 24 ชม. ครับ',
-          canvasSpeech: 'มี Idempotency + Retry + คืนเงินอัตโนมัติ',
-          action: null,
-          followups: ['ขอดูโครงสร้าง Database ทั้ง 5 ตารางหน่อย', 'ทดสอบเช็คโดเมนจริงใน Storefront']
-        }];
+      if (isFailureOrRace || targetHead === 'bolt') {
+        return { taskMutation: null, replies: [{ ...CHAR_META_CLIENT.bolt, text: 'ถ้าจ่าย PromptPay แล้วจดไม่สำเร็จ Backend ใช้ Idempotency Key กันตัดซ้ำ + Retry 3 ครั้ง + แจ้งเตือน LINE OA พร้อมคืนเงินหรือให้เปลี่ยนชื่อโดเมนอัตโนมัติครับ', canvasSpeech: 'มี Idempotency + Retry + คืนเงินอัตโนมัติ', action: { label: '👁️ ตรวจโค้ด Webhook ของ Bolt', type: 'inspect_char', value: 'bolt' } }] };
       }
-
       if (isDbQuestion || targetHead === 'archi') {
-        return [{
-          charId: 'archi', sender: 'Archi', role: 'Database Architect',
-          text: 'PostgreSQL (database/schema.sql) มี 5 ตารางหลักครับ:\n1) users — ข้อมูลลูกค้าและเลขผู้เสียภาษี\n2) tld_pricing_catalog — ต้นทุน USD, ราคาขาย, โปร 99฿, ราคาต่ออายุ\n3) domains — ชื่อโดเมน, provider_domain_id, วันหมดอายุ, nameservers (JSONB)\n4) domain_orders — ยอดโอน PromptPay/WHT, VAT 7%, gateway_ref\n5) dns_records — เก็บ A, CNAME, MX, TXT, TTL สำหรับลูกค้าแก้เองครับ',
-          canvasSpeech: 'PostgreSQL 5 ตาราง + JSONB Nameservers',
-          action: { label: '⚡ เปิดดูหน้าจอ Database ของ Archi', type: 'inspect_char', value: 'archi' },
-          followups: ['ถ้าลูกค้าสแกนจ่ายเงินแล้ว แต่จดโดเมนไม่สำเร็จ ระบบทำยังไง?', 'ถ้าลูกค้าอยากจด .co.th หรือ .in.th ต้องทำยังไง?']
-        }];
+        return { taskMutation: null, replies: [{ ...CHAR_META_CLIENT.archi, text: 'PostgreSQL มี 5 ตารางหลัก: users, tld_pricing_catalog, domains, domain_orders, dns_records ครับ (กดสั่งเพิ่มตารางใหม่ในแชทนี้ได้เลย!)', canvasSpeech: 'PostgreSQL 5 ตารางหลักพร้อมแล้ว', action: { label: '👁️ เปิดดู Schema ของ Archi', type: 'inspect_char', value: 'archi' } }] };
       }
 
-      if (isTransferQuestion) {
-        return [{
-          charId: 'sky', sender: 'Sky', role: 'Customer Success',
-          text: `ลูกค้าย้ายโดเมนมาจาก GoDaddy / HostAtom ทำได้ใน 3 ขั้นตอนครับ:\n1) ปลด Registrar Lock และขอรหัส EPP / Auth Code จากเจ้าเดิม\n2) กรอกโดเมน + EPP Code ในเว็บเรา ชำระค่าต่ออายุ 1 ปี (${snap.retailCom}฿) — วันใช้งานเดิมไม่หายและบวกเพิ่มให้ 1 ปีเต็ม!\n3) ระบบยิง Transfer API รอ Approve อีเมล เสร็จไวสุดใน 30 นาทีครับ`,
-          canvasSpeech: 'ย้ายค่ายใช้ EPP Code + วันใช้งานไม่หาย!',
-          action: null,
-          followups: ['เราจะหาลูกค้า 100 เจ้าแรกจากช่องทางไหน?', 'ถ้าตั้งราคา .com ที่ 379 บาท จะได้กำไรกี่บาท?']
-        }];
-      }
-
-      if (isMarketingQuestion || targetHead === 'nova') {
-        return [{
-          charId: 'nova', sender: 'Nova (CMO)', role: 'Head of Marketing',
-          text: 'แผนหาลูกค้า 100 เจ้าแรกครับ:\n1) พ่วงแพ็กเกจทำเว็บ P.T. Tect Studio (โปร .com ปีแรก 99฿) กับคลินิกและรีสอร์ต\n2) ยิงคอนเทนต์เปรียบเทียบจุดเจ็บ: "ต่ออายุ .com ปีละ 429฿ vs เจ้าใหญ่ 750฿+ แถมฟรี WHOIS Privacy & ตั้ง DNS ภาษาไทย"\n3) ปล่อยเครื่องมือฟรีเช็ค DNS/WHOIS บนเว็บสตูดิโอเพื่อดึง Organic Traffic ครับ',
-          canvasSpeech: 'โปร 99฿ พ่วงเว็บ + ย้ำราคาต่ออายุถูก 429฿',
-          action: { label: '⚡ ลองเปิดโหมดโปร 99฿ พ่วงเว็บ', type: 'set_pricing', value: 'bundle_99' },
-          followups: ['ลูกค้าย้ายโดเมนมาจาก GoDaddy มาที่เราต้องทำยังไง?', 'ต้องใช้เงินทุนเริ่มต้นทั้งหมดกี่บาท?']
-        }];
-      }
-
-      if (isBackendDns || targetHead === 'bolt') {
-        return [{
-          charId: 'bolt', sender: 'Bolt', role: 'Backend Lead',
-          text: `Backend ทำงาน 2 ชั้นครับ:\n• เช็คโดเมนว่าง: ใช้ RDAP + Cloudflare DoH (< 200ms ไม่เปลืองโควตา)\n• จดโดเมนจริง: เมื่อ PromptPay Webhook สำเร็จ ยิงเข้า ${companyState.registrar === 'openprovider' ? 'Openprovider /v1beta/domains' : 'ResellerClub /domains/register.json'} พร้อมเปิด WHOIS Privacy และตั้ง Nameservers อัตโนมัติครับ`,
-          canvasSpeech: 'RDAP + Cloudflare DoH < 200ms จดอัตโนมัติ',
-          action: { label: '⚡ ไปทดสอบเช็คโดเมนจริงใน Storefront', type: 'open_storefront', value: true },
-          followups: ['ถ้าลูกค้าสแกนจ่ายเงินแล้ว แต่จดโดเมนไม่สำเร็จ ระบบทำยังไง?', 'ขอดูโครงสร้าง Database ทั้ง 5 ตารางหน่อย']
-        }];
-      }
-
-      if (isFrontendQuestion || targetHead === 'pixel') {
-        return [{
-          charId: 'pixel', sender: 'Pixel', role: 'Frontend Lead',
-          text: 'Frontend ออกแบบให้ปิดการขายใน 3 คลิก: ช่องค้นหาเดียวเช็คครบ 6 นามสกุล + ป้ายเทียบราคาคู่แข่ง + ตะกร้า PromptPay QR ในหน้าเดียว รองรับมือถือ 360px และมีหน้า Dashboard ให้ลูกค้าแก้ DNS เองได้ครับ',
-          canvasSpeech: 'ค้นหา → สแกน PromptPay จบใน 3 คลิก',
-          action: { label: '⚡ ลองเล่นหน้าเว็บจริงที่ Pixel ทำ', type: 'open_storefront', value: true },
-          followups: ['ถ้าตั้งราคา .com ที่ 379 บาท จะได้กำไรกี่บาท?', 'เราจะหาลูกค้า 100 เจ้าแรกจากช่องทางไหน?']
-        }];
-      }
-
-      const fallbackMeta = CHAR_META_CLIENT[targetHead] || CHAR_META_CLIENT['pm-pond'];
-      return [{
-        charId: fallbackMeta.charId,
-        sender: fallbackMeta.sender,
-        role: fallbackMeta.role,
-        text: `${fallbackMeta.sender} รับทราบคำถาม "${q}" ครับบอส! ตอนนี้บริษัทอ้างอิง ${snap.isOp ? 'Openprovider' : 'ResellerClub'} ราคาขาย .com ${snap.retailCom}฿/ปี (กำไรสุทธิ ${snap.netProfit.toFixed(2)}฿) บอสลองกดถามคำถามแนะนำด้านล่าง หรือระบุตัวเลขราคา/ค่าเงินที่อยากคำนวณได้เลยครับ`,
-        canvasSpeech: 'พร้อมตอบทุกคำถามครับบอส!',
-        action: null,
-        followups: ['ต้องใช้เงินทุนเริ่มต้นทั้งหมดกี่บาท?', 'ถ้าตั้งราคา .com ที่ 379 บาท จะได้กำไรกี่บาท?', 'ถ้าลูกค้าอยากจด .co.th หรือ .in.th ต้องทำยังไง?']
-      }];
+      const fb = CHAR_META_CLIENT[targetHead] || CHAR_META_CLIENT['pm-pond'];
+      return {
+        taskMutation: null,
+        replies: [{
+          ...fb,
+          text: `${fb.sender} รับทราบครับบอส! ลองพิมพ์ถามตัวเลข/ระบบ หรือพิมพ์ขึ้นต้นว่า "สั่ง..." (เช่น "สั่ง Archi: เพิ่มตาราง coupons") เพื่อสั่งงานทีมได้ทันทีครับ`,
+          canvasSpeech: 'พร้อมรับคำสั่งครับบอส!',
+          followups: ['สรุปงานทุกแผนกตอนนี้ให้ฟังหน่อย', 'สั่ง Archi: เพิ่มตาราง coupons โค้ดส่วนลดใน Database']
+        }]
+      };
     }
-
-    const CHAR_META_CLIENT = {
-      'pm-pond': { charId: 'pm-pond', sender: 'PM ปอนด์', role: 'Project Manager' },
-      'fin': { charId: 'fin', sender: 'Fin (CFO)', role: 'Head of Finance' },
-      'bolt': { charId: 'bolt', sender: 'Bolt', role: 'Backend Lead' },
-      'pixel': { charId: 'pixel', sender: 'Pixel', role: 'Frontend Lead' },
-      'archi': { charId: 'archi', sender: 'Archi', role: 'Database Architect' },
-      'nova': { charId: 'nova', sender: 'Nova (CMO)', role: 'Head of Marketing' },
-      'guard': { charId: 'guard', sender: 'Guard', role: 'Legal & ICANN Compliance' }
-    };
 
     async function askMeetingQuestion(questionText) {
       const q = String(questionText || '').trim();
@@ -2129,6 +2290,7 @@ async def on_payment_paid(payload: Webhook):
       renderMeetingRoom();
 
       let replies = null;
+      let taskMutation = null;
       try {
         const resp = await fetch('/api/meeting-chat', {
           method: 'POST',
@@ -2151,12 +2313,19 @@ async def on_payment_paid(payload: Webhook):
           const data = await resp.json();
           if (Array.isArray(data.replies) && data.replies.length > 0) {
             replies = data.replies;
+            taskMutation = data.taskMutation || null;
           }
         }
       } catch (_) {}
 
       if (!replies) {
-        replies = localMeetingQaEngine(q, companyState.chatTargetHead);
+        const localRes = localMeetingQaEngine(q, companyState.chatTargetHead);
+        replies = localRes.replies;
+        taskMutation = localRes.taskMutation;
+      }
+
+      if (taskMutation) {
+        applyTaskMutation(taskMutation);
       }
 
       companyState.isChatLoading = false;
@@ -2176,220 +2345,162 @@ async def on_payment_paid(payload: Webhook):
           actor.activeSpeech = r.canvasSpeech;
           actor.speechUntil = performance.now() + 9000;
         }
-        addActivity(r.sender || 'PM ปอนด์', 'Meeting Q&A', `ตอบคำถามบอส: "${q.slice(0, 40)}${q.length > 40 ? '...' : ''}"`);
+        addActivity(r.sender || 'PM ปอนด์', 'Meeting', `ตอบบอส: "${q.slice(0, 38)}${q.length > 38 ? '...' : ''}"`);
       }
 
       renderAll();
     }
 
-    function generatePromptPaySvg(seedText) {
-      const size = 15;
-      let hash = 0;
-      for (let i = 0; i < seedText.length; i++) hash = ((hash << 5) - hash) + seedText.charCodeAt(i);
-      let rects = '';
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          const isFinder = (r < 4 && c < 4) || (r < 4 && c >= size - 4) || (r >= size - 4 && c < 4);
-          const bit = isFinder || (((Math.abs(hash + r * 31 + c * 17) * 7) % 11) > 4);
-          if (bit) rects += `<rect x="${c * 6}" y="${r * 6}" width="5.5" height="5.5" fill="currentColor" rx="0.8"/>`;
-        }
-      }
-      return `<svg viewBox="0 0 ${size * 6} ${size * 6}" class="w-24 h-24 text-[var(--foreground)] bg-white p-1.5 rounded border border-[var(--border)]">${rects}</svg>`;
-    }
-
-    function renderStorefront() {
-      const container = document.getElementById('panel-storefront');
-      const snap = getPricingSnapshot();
-      const cartTotal = companyState.cart.reduce((s, i) => s + i.price, 0);
+    function renderTasksPanel() {
+      const container = document.getElementById('panel-tasks');
+      const pendingCount = companyState.approvals.filter(a => a.status !== 'approved').length;
 
       container.innerHTML = `
         <div class="space-y-3">
-          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold">🌐 เว็บขายโดเมนที่ทีมกำลังสร้าง (เช็คโดเมนว่างจริง)</span>
-              <span class="text-xs text-[var(--muted-foreground)]">${snap.strategyLabel}</span>
+          <!-- 1. Direct Boss Task Dispatch Form -->
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-2">
+            <div class="text-xs font-bold flex items-center justify-between">
+              <span>⚡ สั่งงานพนักงานโดยตรง (Boss Task Dispatch)</span>
+              <span class="text-[var(--muted-foreground)] font-normal">สั่งแล้วตัวละครจะเริ่มทำงานทันที</span>
             </div>
-            <form id="store-search-form" class="flex gap-2">
-              <input id="store-search-input" type="text" value="${escapeHtml(companyState.lastSearchRoot)}" placeholder="พิมพ์ชื่อแบรนด์หรือโดเมน เช่น myclinic หรือ pttect.com"
-                class="flex-1 px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs" />
-              <button type="submit" class="px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer shrink-0">
-                ค้นหาจริง
-              </button>
+            <form id="boss-dispatch-form" class="space-y-2">
+              <div class="flex flex-col sm:flex-row gap-1.5">
+                <select id="dispatch-char" class="px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs">
+                  ${charActors.map(c => `<option value="${c.id}">${c.name} (${c.role})</option>`).join('')}
+                </select>
+                <input id="dispatch-title" type="text" placeholder="ระบุงานที่สั่ง เช่น เพิ่มแจ้งเตือนโดเมนใกล้หมดอายุทาง LINE"
+                  class="flex-1 px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs" />
+                <button type="submit" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer shrink-0">
+                  สั่งงานทันที
+                </button>
+              </div>
             </form>
           </div>
 
-          <!-- Live Search Results -->
-          <div id="store-results" class="space-y-1.5">
-            ${companyState.lastSearchResults.length === 0 ? `
-              <div class="text-xs text-[var(--muted-foreground)] p-3 rounded-lg border border-dashed border-[var(--border)] text-center">
-                พิมพ์ชื่อโดเมนที่อยากจดแล้วกด <strong>"ค้นหาจริง"</strong> เพื่อยิงเช็คกับ DNS/RDAP จริง
-              </div>
-            ` : companyState.lastSearchResults.map(item => {
-              const inCart = companyState.cart.some(c => c.domain === item.domain);
-              return `
-                <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <div class="text-xs font-bold flex items-center gap-1.5">
-                      <span>${escapeHtml(item.domain)}</span>
-                      <span class="px-1.5 py-0.5 rounded text-xs ${item.available ? 'bg-[var(--success)]/15 text-[var(--success)]' : 'bg-[var(--error)]/15 text-[var(--error)]'}">
-                        ${item.available ? 'ว่าง จดได้' : 'ไม่ว่าง'}
-                      </span>
+          <!-- 2. Boss Approval Queue -->
+          <div class="space-y-2">
+            <div class="text-xs font-bold flex items-center justify-between">
+              <span>📋 คิวงานที่ทีมส่งมาให้บอสตรวจรับ (${companyState.approvals.length} รายการ)</span>
+              <span class="text-[var(--muted-foreground)] tabular-nums">รอตรวจ ${pendingCount}</span>
+            </div>
+
+            <div class="space-y-2 max-h-[380px] overflow-y-auto custom-scroll pr-1">
+              ${companyState.approvals.map(a => {
+                const isRevising = companyState.revisionTargetId === a.id;
+                return `
+                  <div class="p-2.5 rounded-lg border ${
+                    a.status === 'approved' ? 'border-[var(--success)]/40 bg-[var(--background)]' :
+                    a.status === 'revision' ? 'border-[var(--warning)]/60 bg-[var(--background)]' :
+                    'border-[var(--border)] bg-[var(--background)]'
+                  } space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="text-xs font-bold">${escapeHtml(a.title)}</div>
+                        <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${escapeHtml(a.ownerName)} • ${escapeHtml(a.summary)}</div>
+                        ${a.revisionNote ? `<div class="text-xs text-[var(--warning)] mt-1">🛠️ หมายเหตุสั่งแก้: ${escapeHtml(a.revisionNote)}</div>` : ''}
+                      </div>
+                      <span class="shrink-0 px-2 py-0.5 rounded text-xs font-semibold ${
+                        a.status === 'approved' ? 'bg-[var(--success)]/15 text-[var(--success)]' :
+                        a.status === 'revision' ? 'bg-[var(--warning)]/20 text-[var(--warning)]' :
+                        'bg-[var(--secondary)] text-[var(--foreground)]'
+                      }">${a.status === 'approved' ? '✓ อนุมัติแล้ว' : a.status === 'revision' ? '🛠️ กำลังแก้' : 'รอตรวจ'}</span>
                     </div>
-                    <div class="text-xs text-[var(--muted-foreground)]">
-                      ${item.source} • ปกติตลาด ~${item.marketAvg}฿ (ประหยัด ${item.savingVsMarket}฿)
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <div class="text-right tabular-nums">
-                      <div class="text-xs font-bold">${item.retailThb} ฿/ปี</div>
-                      ${item.promoThb < item.retailThb ? `<div class="text-xs text-[var(--success)]">พ่วงเว็บ ${item.promoThb}฿</div>` : ''}
-                    </div>
-                    ${item.available ? `
-                      <button type="button" data-add-cart="${escapeHtml(item.domain)}:${item.retailThb}"
-                        class="px-2.5 py-1.5 rounded text-xs font-semibold cursor-pointer ${inCart ? 'bg-[var(--secondary)] text-[var(--muted-foreground)]' : 'bg-[var(--primary)] text-[var(--primary-foreground)]'}">
-                        ${inCart ? 'อยู่ในตะกร้า' : '+ ซื้อ'}
+
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <button type="button" data-app-inspect="${a.charId}" class="px-2.5 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-xs cursor-pointer hover:border-[var(--primary)]">
+                        👁️ ดูโค้ด/งานจริง
                       </button>
+                      ${a.status !== 'approved' ? `
+                        <button type="button" data-app-approve="${a.id}" class="px-2.5 py-1 rounded bg-[var(--success)] text-white text-xs font-semibold cursor-pointer">
+                          ✅ อนุมัติ
+                        </button>
+                      ` : ''}
+                      <button type="button" data-app-revise-toggle="${a.id}" class="px-2.5 py-1 rounded bg-[var(--secondary)] border border-[var(--border)] text-xs cursor-pointer">
+                        🛠️ สั่งแก้
+                      </button>
+                    </div>
+
+                    ${isRevising ? `
+                      <form data-app-revise-form="${a.id}" class="flex gap-1.5 pt-1">
+                        <input type="text" placeholder="ระบุสิ่งที่ต้องการให้แก้..." class="revise-input flex-1 px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs" />
+                        <button type="submit" class="px-3 py-1.5 rounded bg-[var(--warning)] text-black text-xs font-semibold cursor-pointer">ส่งแก้</button>
+                      </form>
                     ` : ''}
                   </div>
-                </div>
-              `;
-            }).join('')}
+                `;
+              }).join('')}
+            </div>
           </div>
-
-          <!-- Cart & PromptPay Checkout -->
-          ${companyState.cart.length > 0 ? `
-            <div class="p-3 rounded-lg border border-[var(--primary)] bg-[var(--background)] space-y-2.5">
-              <div class="flex items-center justify-between text-xs font-bold">
-                <span>🛒 ตะกร้าสั่งซื้อ (${companyState.cart.length} โดเมน)</span>
-                <span class="tabular-nums">รวมสุทธิ ${(cartTotal * 1.07).toFixed(2)} ฿ (รวม VAT 7%)</span>
-              </div>
-              <div class="flex items-center gap-3">
-                ${generatePromptPaySvg(companyState.cart.map(c => c.domain).join(','))}
-                <div class="flex-1 space-y-1.5 text-xs">
-                  <div class="font-semibold">สแกน PromptPay QR (ค่าธรรมเนียมถูกสุด 1.65%)</div>
-                  <div class="text-[var(--muted-foreground)]">กดจำลองจ่ายเงินเพื่อดู Backend (Bolt) ยิงสั่งจดโดเมน + DB (Archi) บันทึกจริง</div>
-                  <div class="flex gap-2 pt-1">
-                    <button id="store-pay-btn" type="button" class="px-3 py-1.5 rounded bg-[var(--success)] text-white text-xs font-semibold cursor-pointer">จำลองสแกนจ่ายสำเร็จ ✓</button>
-                    <button id="store-clear-cart" type="button" class="px-2.5 py-1.5 rounded bg-[var(--secondary)] text-xs cursor-pointer">ล้างตะกร้า</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ` : ''}
-
-          <!-- Checkout Confirmation Banner (Backend/DB execution log) -->
-          ${companyState.checkoutBanner ? `
-            <div class="p-3 rounded-lg border border-[var(--success)] bg-[var(--success)]/10 text-xs space-y-1">
-              <div class="font-bold text-[var(--success)]">✓ ชำระเงินและจดโดเมนอัตโนมัติสำเร็จ!</div>
-              <pre class="text-xs overflow-x-auto custom-scroll">${escapeHtml(companyState.checkoutBanner)}</pre>
-            </div>
-          ` : ''}
-
-          <!-- Optional DNS Management Preview (if MVP scope is full_dns) -->
-          ${companyState.mvpScope === 'full_dns' ? `
-            <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-2">
-              <div class="text-xs font-semibold flex items-center justify-between">
-                <span>🛠️ Customer DNS Dashboard (ตาม Scope เฟส 1)</span>
-                <span class="text-xs text-[var(--muted-foreground)]">pttect-studio.com</span>
-              </div>
-              <div class="space-y-1 text-xs font-mono">
-                ${companyState.dnsRecords.map(r => `
-                  <div class="flex items-center justify-between px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)]">
-                    <span><strong>${escapeHtml(r.type)}</strong> ${escapeHtml(r.host)} → ${escapeHtml(r.value)}</span>
-                    <span class="text-[var(--muted-foreground)]">TTL ${r.ttl}</span>
-                  </div>
-                `).join('')}
-              </div>
-              <form id="dns-add-form" class="flex flex-wrap gap-1.5 pt-1">
-                <select id="dns-type" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs">
-                  <option value="A">A</option><option value="CNAME">CNAME</option><option value="TXT">TXT</option>
-                </select>
-                <input id="dns-host" type="text" placeholder="host (เช่น app)" class="w-24 px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs" />
-                <input id="dns-val" type="text" placeholder="value (เช่น 76.76.21.21)" class="flex-1 min-w-[120px] px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs" />
-                <button type="submit" class="px-2.5 py-1 rounded bg-[var(--secondary)] text-xs font-semibold border border-[var(--border)] cursor-pointer">+ DNS</button>
-              </form>
-            </div>
-          ` : ''}
         </div>
       `;
 
-      document.getElementById('store-search-form').addEventListener('submit', async (e) => {
+      document.getElementById('boss-dispatch-form').addEventListener('submit', (e) => {
         e.preventDefault();
-        const raw = document.getElementById('store-search-input').value.trim().toLowerCase();
-        if (!raw) return;
-        const cleanRoot = raw.replace(/\.(com|net|org|io|ai|in\.th|co\.th)$/i, '').replace(/[^a-z0-9-]/g, '');
-        if (!cleanRoot) return;
-        companyState.lastSearchRoot = cleanRoot;
-        companyState.checkoutBanner = '';
-
-        const resultsEl = document.getElementById('store-results');
-        resultsEl.innerHTML = `<div class="text-xs p-3 text-center text-[var(--muted-foreground)]">Bolt กำลังเช็คโดเมน "${cleanRoot}.*" ผ่าน Cloudflare DoH / RDAP...</div>`;
-
-        const snapNow = getPricingSnapshot();
-        const checks = await Promise.all(
-          snapNow.tlds.map(async t => {
-            const domain = `${cleanRoot}${t.tld}`;
-            const status = await checkLiveDomainAvailability(domain);
-            return { ...t, ...status };
-          })
-        );
-        companyState.lastSearchResults = checks;
-        addActivity('Pixel & Bolt', 'Engineering', `ลูกค้าค้นหา "${cleanRoot}" — เช็คจริงครบ ${checks.length} นามสกุล`);
+        const charId = document.getElementById('dispatch-char').value;
+        const title = document.getElementById('dispatch-title').value.trim();
+        if (!title) return;
+        dispatchBossTask(charId, title);
+        document.getElementById('dispatch-title').value = '';
         renderAll();
       });
 
-      container.querySelectorAll('[data-add-cart]').forEach(btn => {
+      container.querySelectorAll('[data-app-inspect]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const [domain, priceStr] = btn.dataset.addCart.split(':');
-          if (!companyState.cart.some(c => c.domain === domain)) {
-            companyState.cart.push({ domain, price: Number(priceStr) });
+          companyState.selectedCharId = btn.dataset.appInspect;
+          setActiveMode('inspector');
+          renderAll();
+        });
+      });
+
+      container.querySelectorAll('[data-app-approve]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = companyState.approvals.find(x => x.id === btn.dataset.appApprove);
+          if (item) {
+            item.status = 'approved';
+            item.revisionNote = '';
+            const actor = charActors.find(c => c.id === item.charId);
+            if (actor) {
+              actor.progress = Math.min(100, actor.progress + 5);
+              actor.activeSpeech = 'บอสอนุมัติงานแล้ว! ✓';
+              actor.speechUntil = performance.now() + 5000;
+            }
+            addActivity('👑 บอสอนุมัติ', 'QA Approval', `อนุมัติงาน "${item.title}" ของ ${item.ownerName}`);
             renderAll();
           }
         });
       });
 
-      const clearBtn = document.getElementById('store-clear-cart');
-      if (clearBtn) clearBtn.addEventListener('click', () => { companyState.cart = []; renderAll(); });
-
-      const payBtn = document.getElementById('store-pay-btn');
-      if (payBtn) {
-        payBtn.addEventListener('click', () => {
-          const logs = [];
-          for (const item of companyState.cart) {
-            const pid = `${companyState.registrar === 'openprovider' ? 'op' : 'rc'}_${Math.floor(100000 + Math.random() * 899999)}`;
-            companyState.registeredDomains.unshift({
-              domain: item.domain,
-              owner: 'ลูกค้าใหม่ (PromptPay)',
-              providerId: pid,
-              status: 'active',
-              whoisPrivacy: true,
-              expires: '2027-12-17',
-              ns: ['ns1.pttect-dns.net', 'ns2.pttect-dns.net']
-            });
-            logs.push(`POST /v1beta/domains → ${item.domain} (ID: ${pid})\nINSERT INTO domains (domain_name, provider_domain_id) VALUES ('${item.domain}', '${pid}');`);
-            addActivity('Bolt & Archi', 'Backend+DB', `PromptPay Webhook สำเร็จ → จด ${item.domain} และ INSERT ลงตาราง domains`);
-            addActivity('Mint', 'Finance', `ออกใบกำกับภาษีอัตโนมัติสำหรับ ${item.domain} (${(item.price * 1.07).toFixed(2)}฿)`);
-          }
-          companyState.checkoutBanner = logs.join('\n');
-          companyState.cart = [];
-          companyState.lastSearchResults = [];
-          renderAll();
+      container.querySelectorAll('[data-app-revise-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.appReviseToggle;
+          companyState.revisionTargetId = companyState.revisionTargetId === id ? null : id;
+          renderTasksPanel();
         });
-      }
+      });
 
-      const dnsForm = document.getElementById('dns-add-form');
-      if (dnsForm) {
-        dnsForm.addEventListener('submit', (e) => {
+      container.querySelectorAll('[data-app-revise-form]').forEach(form => {
+        form.addEventListener('submit', (e) => {
           e.preventDefault();
-          const type = document.getElementById('dns-type').value;
-          const host = document.getElementById('dns-host').value.trim() || '@';
-          const value = document.getElementById('dns-val').value.trim();
-          if (!value) return;
-          companyState.dnsRecords.push({ domain: 'pttect-studio.com', type, host, value, ttl: 3600 });
-          addActivity('Cloudy & Archi', 'DevOps+DB', `อัปเดต DNS Record: ${type} ${host} → ${value}`);
-          renderAll();
+          const id = form.dataset.appReviseForm;
+          const note = form.querySelector('.revise-input').value.trim();
+          if (!note) return;
+          const item = companyState.approvals.find(x => x.id === id);
+          if (item) {
+            item.status = 'revision';
+            item.revisionNote = note;
+            companyState.revisionTargetId = null;
+            const actor = charActors.find(c => c.id === item.charId);
+            if (actor) {
+              actor.activeTaskProgress = 15;
+              actor.currentTask = `แก้ไขตามสั่งบอส: ${note}`;
+              actor.activeSpeech = `กำลังแก้งาน: ${note.slice(0, 22)}`;
+              actor.speechUntil = performance.now() + 7000;
+            }
+            addActivity('👑 บอสสั่งแก้', 'Revision', `ส่งแก้ "${item.title}": ${note}`);
+            renderAll();
+          }
         });
-      }
+      });
     }
 
     function renderActivityFeed() {
@@ -2409,9 +2520,9 @@ async def on_payment_paid(payload: Webhook):
       renderKPIs();
       renderRosterStrip();
       renderModeTabs();
-      renderInspector();
       renderMeetingRoom();
-      renderStorefront();
+      renderTasksPanel();
+      renderInspector();
       renderActivityFeed();
     }
 
@@ -2420,7 +2531,8 @@ async def on_payment_paid(payload: Webhook):
     // =========================================================================
     document.getElementById('btn-summon-meeting').addEventListener('click', () => toggleMeetingSummon());
     document.getElementById('btn-mode-meeting').addEventListener('click', () => { setActiveMode('meeting'); renderAll(); });
-    document.getElementById('btn-mode-storefront').addEventListener('click', () => { setActiveMode('storefront'); renderAll(); });
+    document.getElementById('btn-mode-tasks').addEventListener('click', () => { setActiveMode('tasks'); renderAll(); });
+    document.getElementById('btn-mode-inspector').addEventListener('click', () => { setActiveMode('inspector'); renderAll(); });
     document.getElementById('btn-theme-toggle').addEventListener('click', () => {
       document.documentElement.classList.toggle('light');
       window.dispatchEvent(new Event('themechange'));

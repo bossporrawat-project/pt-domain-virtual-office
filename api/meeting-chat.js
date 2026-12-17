@@ -1,4 +1,4 @@
-// PT Domain & Cloud Co., Ltd. — Vercel Serverless Meeting Room Q&A API
+// PT Domain & Cloud Co., Ltd. — Vercel Serverless Boss Command & Meeting Room Q&A API
 // Author: PM ปอนด์ & Bolt (Orchestration + Backend)
 
 const CHAR_META = {
@@ -51,13 +51,173 @@ function computeFinMetrics(state = {}, overridePrice = null, overrideFx = null) 
   };
 }
 
-function buildDeterministicReplies(question, targetHead = "all", state = {}) {
+function inferAssignee(question, targetHead) {
+  if (targetHead && targetHead !== "all" && CHAR_META[targetHead]) return targetHead;
+  if (/คูปอง|coupon|ส่วนลด|ตาราง|database|db|sql|postgres|schema/i.test(question)) return "archi";
+  if (/bulk|ชุดใหญ่|ui|หน้าเว็บ|ปุ่ม|ฟอร์ม|สี|ธีม|frontend/i.test(question)) return "pixel";
+  if (/api|backend|webhook|rdap|endpoint|จ่ายเงิน|promptpay/i.test(question)) return "bolt";
+  if (/rate limit|dns|ssl|line|แจ้งเตือน|server|devops|ป้องกันบอท/i.test(question)) return "cloudy";
+  if (/ราคา|กำไร|ทุน|fx|ค่าเงิน|งบ|บาท/i.test(question)) return "fin";
+  if (/ภาษี|vat|หัก ณ ที่จ่าย|wht|ใบกำกับ/i.test(question)) return "mint";
+  if (/ตลาด|แคมเปญ|โฆษณา|ลูกค้า|โปร|seo/i.test(question)) return "nova";
+  if (/ย้าย|transfer|epp/i.test(question)) return "sky";
+  if (/กฎหมาย|icann|pdpa|\.th|co\.th|in\.th/i.test(question)) return "guard";
+  return "pm-pond";
+}
+
+function buildDeterministicResponse(question, targetHead = "all", state = {}) {
   const q = String(question || "").trim();
-  const ql = q.toLowerCase();
   const nums = (q.match(/\d+(?:\.\d+)?/g) || []).map(Number);
   const base = computeFinMetrics(state);
   const replies = [];
+  let taskMutation = null;
 
+  // Check if Boss is giving a work order / command
+  const isCommand = /^(สั่ง|ให้|เพิ่ม|แก้|เปลี่ยน|ทำ|สร้าง|ล็อก|ปรับ|เปิด|ปิด|ใส่)/i.test(q) ||
+    /(สั่ง\s*(archi|pixel|bolt|fin|nova|cloudy|guard|mint|pm)|เพิ่มตาราง|เพิ่มฟีเจอร์|เพิ่มระบบ|ล็อกราคา|แก้โค้ด)/i.test(q);
+
+  const isStatusReport = /สรุปงาน|ความคืบหน้า|ใครทำอะไร|สถานะทุกแผนก|status/i.test(q);
+  const isCompareRegistrar = /เทียบ.*openprovider.*resellerclub|openprovider.*vs.*resellerclub|เลือกเจ้าไหนดี/i.test(q);
+
+  // A. Boss Work Orders (Commands that mutate live tasks, code, and approval queue)
+  if (isCommand) {
+    if (/คูปอง|coupon|ส่วนลด/i.test(q)) {
+      taskMutation = {
+        assignTo: "archi",
+        taskTitle: q,
+        codePatchType: "add_coupons_table",
+        deliverableTitle: "ตาราง discount_coupons (PostgreSQL)"
+      };
+      replies.push({
+        ...CHAR_META["pm-pond"],
+        text: `รับทราบคำสั่งครับบอส! ผมจ่ายงานให้ Archi (Database) เพิ่มตาราง discount_coupons และให้ Bolt เตรียม API เช็คโค้ดส่วนลดต่อเลยครับ`,
+        canvasSpeech: "สั่งทีม DB เพิ่มตารางคูปองแล้วครับ!",
+        followups: ["เปิดดูโค้ด SQL ที่ Archi เพิ่งเพิ่ม", "สรุปงานทุกแผนกตอนนี้ให้ฟังหน่อย"]
+      });
+      replies.push({
+        ...CHAR_META.archi,
+        text: `Archi รับงานครับ! กำลังรัน DDL สร้างตาราง discount_coupons (code, discount_type, discount_value, max_uses, expires_at) เพิ่มเข้า database/schema.sql และส่งเข้าคิวรอบอสตรวจรับงานครับ`,
+        canvasSpeech: "กำลังเพิ่มตาราง discount_coupons...",
+        action: { label: "👁️ ดูโค้ด SQL ใหม่ที่ Archi กำลังเขียน", type: "inspect_char", value: "archi" },
+        followups: []
+      });
+      return { replies, taskMutation };
+    }
+
+    if (/bulk|ชุดใหญ่|หลายโดเมน|ทีเดียวหลายชื่อ/i.test(q)) {
+      taskMutation = {
+        assignTo: "pixel",
+        taskTitle: q,
+        codePatchType: "add_bulk_search_ui",
+        deliverableTitle: "ระบบค้นหาโดเมนชุดใหญ่ (Bulk Search UI + API)"
+      };
+      replies.push({
+        ...CHAR_META.pixel,
+        text: `Pixel รับคำสั่งครับบอส! เพิ่ม <BulkDomainTextarea /> ให้วางรายชื่อโดเมนทีละ 20 ชื่อในกล่องเดียว และเชื่อมกับ Bolt ยิง Promise.all ผ่าน RDAP/DoH แล้วครับ`,
+        canvasSpeech: "กำลังสร้างหน้า Bulk Search 20 ชื่อ...",
+        action: { label: "👁️ ดูโค้ด Component ใหม่ของ Pixel", type: "inspect_char", value: "pixel" },
+        followups: ["ถ้าลูกค้าสแกนจ่ายเงินแล้ว แต่จดโดเมนไม่สำเร็จ ระบบทำยังไง?"]
+      });
+      return { replies, taskMutation };
+    }
+
+    if (/ล็อกราคา|ตั้งราคา|ปรับราคา|เปลี่ยนราคา|99฿|399/i.test(q) && /399|99|429|450/i.test(q)) {
+      const targetPrice = nums.find((n) => n >= 350 && n <= 650) || 399;
+      const useBundle = /99/.test(q);
+      taskMutation = {
+        assignTo: "fin",
+        taskTitle: q,
+        codePatchType: useBundle ? "lock_399_bundle99" : "set_com_price",
+        value: targetPrice,
+        deliverableTitle: `ล็อกตารางราคา .com ${targetPrice}฿ ${useBundle ? "+ โปรพ่วงเว็บ 99฿" : ""}`
+      };
+      const sim = computeFinMetrics(state, targetPrice);
+      replies.push({
+        ...CHAR_META.fin,
+        text: `รับทราบครับบอส! Fin อัปเดตตารางราคา .com เป็น ${sim.retailCom}฿/ปี (กำไรสุทธิ +${sim.netProfit.toFixed(2)}฿/โดเมน)${useBundle ? " พร้อมตั้งโปรปีแรก 99฿ สำหรับลูกค้าที่ทำเว็บกับ P.T. Tect Studio" : ""} และซิงค์เข้าแค็ตตาล็อกแล้วครับ`,
+        canvasSpeech: `ล็อกราคา ${sim.retailCom}฿ แล้วครับ!`,
+        action: { label: "👁️ ตรวจตารางกำไรที่ Fin อัปเดต", type: "inspect_char", value: "fin" },
+        followups: ["สรุปงานทุกแผนกตอนนี้ให้ฟังหน่อย"]
+      });
+      return { replies, taskMutation };
+    }
+
+    if (/rate limit|กันบอท|line|แจ้งเตือน|cron/i.test(q)) {
+      taskMutation = {
+        assignTo: "cloudy",
+        taskTitle: q,
+        codePatchType: "add_rate_limit_api",
+        deliverableTitle: "Rate Limiter + LINE OA Alert Automation"
+      };
+      replies.push({
+        ...CHAR_META.cloudy,
+        text: `Cloudy รับคำสั่งครับบอส! ตั้ง Rate Limit 30 req/min ต่อ IP ป้องกันบอทกวาด API และผูก Webhook แจ้งเตือนเข้า LINE OA อัตโนมัติเมื่อโดเมนใกล้หมดอายุหรือจดไม่สำเร็จแล้วครับ`,
+        canvasSpeech: "ตั้ง Rate Limit + LINE OA Alert แล้ว!",
+        action: { label: "👁️ ดูงานของ Cloudy", type: "inspect_char", value: "cloudy" },
+        followups: []
+      });
+      return { replies, taskMutation };
+    }
+
+    // Generic custom command routed to inferred employee
+    const assignee = inferAssignee(q, targetHead);
+    const meta = CHAR_META[assignee] || CHAR_META["pm-pond"];
+    taskMutation = {
+      assignTo: assignee,
+      taskTitle: q,
+      codePatchType: "custom_task",
+      deliverableTitle: q
+    };
+    replies.push({
+      ...CHAR_META["pm-pond"],
+      text: `รับทราบคำสั่ง "${q}" ครับบอส! ผมสร้าง Task มอบหมายให้ ${meta.sender} (${meta.role}) รับไปทำทันที เมื่อเสร็จจะส่งเข้าแท็บ "📋 สั่งงาน & ตรวจรับงาน" ให้บอสตรวจครับ`,
+      canvasSpeech: `มอบหมายงานให้ ${meta.sender} แล้ว!`,
+      action: { label: "📋 เปิดดูคิวงานที่เพิ่งสั่ง", type: "open_tasks", value: true },
+      followups: ["สรุปงานทุกแผนกตอนนี้ให้ฟังหน่อย"]
+    });
+    if (assignee !== "pm-pond") {
+      replies.push({
+        ...meta,
+        text: `${meta.sender} รับงาน "${q}" แล้วครับ! กำลังอัปเดตงานบนโต๊ะของผมและเตรียมส่งให้บอสตรวจรับครับ`,
+        canvasSpeech: `กำลังทำงานที่บอสสั่ง...`,
+        action: { label: `👁️ ดูหน้าจอทำงานของ ${meta.sender}`, type: "inspect_char", value: assignee },
+        followups: []
+      });
+    }
+    return { replies, taskMutation };
+  }
+
+  // B. Executive Status Summary
+  if (isStatusReport) {
+    replies.push({
+      ...CHAR_META["pm-pond"],
+      text: `สรุปความคืบหน้าทุกแผนกให้บอสครับ:\n1) Engineering (Pixel / Bolt / Archi / Cloudy): โครงสร้าง DB 5 ตาราง + API เช็คโดเมน (/api/check) + PromptPay Webhook พร้อมแล้ว รอบอสตรวจรับและสั่งฟีเจอร์เสริมครับ\n2) การเงิน (Fin / Mint): สรุปโมเดล ${base.registrarName} ต้นทุน ${base.wholesaleThb}฿ ราคาขาย ${base.retailCom}฿ กำไรสุทธิ ${base.netProfit.toFixed(2)}฿ พร้อม Flow VAT 7% + หัก ณ ที่จ่าย 3%\n3) การตลาด & กฎหมาย (Nova / Milo / Sky / Guard): เตรียมตารางเทียบคู่แข่ง + แคมเปญพ่วงทำเว็บ 99฿ + เงื่อนไข .co.th/.in.th ครบครับ`,
+      canvasSpeech: "ทุกแผนกพร้อม — รอบอสสั่ง/ตรวจงาน!",
+      action: { label: "📋 ไปแท็บตรวจรับงานจากทุกทีม", type: "open_tasks", value: true },
+      followups: [
+        "ต้องใช้เงินทุนเริ่มต้นทั้งหมดกี่บาท?",
+        "สั่ง Archi: เพิ่มตาราง coupons โค้ดส่วนลดใน Database",
+        "เทียบ Openprovider vs ResellerClub แบบชัดๆ"
+      ]
+    });
+    return { replies, taskMutation };
+  }
+
+  // C. Openprovider vs ResellerClub comparison
+  if (isCompareRegistrar) {
+    replies.push({
+      ...CHAR_META.fin,
+      text: `เทียบ 2 เจ้าหลักที่ทีมคัดมาให้บอสครับ:\n• Openprovider Membership: ต้นทุน .com $10.44 (~360฿) ถูกสุดเท่าทุนโรงงาน เหมาะทำราคา 399฿ แข่งตลาด แต่มีค่ารายเดือน $9.90 (~342฿/ด.) จุดคุ้มทุนอยู่ที่ ~11 โดเมน/เดือน\n• ResellerClub Prepaid: ต้นทุน .com ~$11.20 (~386฿) ไม่มีค่ารายเดือน เติมเครดิต ~3,000฿ เก็บไว้ตัดยอด เหมาะกับช่วงเริ่มต้นที่ยังไม่อยากมี Fix Cost รายเดือนครับ`,
+      canvasSpeech: "Openprovider ถูกกว่า ~26฿/โดเมน",
+      followups: [
+        "ต้องใช้เงินทุนเริ่มต้นทั้งหมดกี่บาท?",
+        "ถ้าตั้งราคา .com ที่ 379 บาท จะได้กำไรกี่บาท?"
+      ]
+    });
+    return { replies, taskMutation };
+  }
+
+  // D. Standard Expert Q&A
   const isStartupCapital = /ทุนเริ่มต้น|ใช้เงิน|งบ|มัดจำ|ลงทุน|เท่าไหร่.*เริ่ม|เริ่ม.*กี่บาท/i.test(q);
   const isFxQuestion = /ดอลลาร์|ค่าเงิน|fx|usd|บาท.*ต่อ.*ดอล/i.test(q);
   const isVolumeTarget = /กี่โดเมน|เป้า|เดือนละ|ยอดขาย|คุ้มทุน/i.test(q);
@@ -71,45 +231,36 @@ function buildDeterministicReplies(question, targetHead = "all", state = {}) {
   const isMarketingQuestion = /หาลูกค้า|การตลาด|โฆษณา|โปร|แคมเปญ|seo|100|เจ้าแรก|ขายยังไง/i.test(q);
   const isFrontendQuestion = /หน้าเว็บ|ui|ux|มือถือ|frontend|ออกแบบ|ตะกร้า|qr/i.test(q);
 
-  // 1. Startup Capital
   if (isStartupCapital || (targetHead === "fin" && /ทุน|เริ่ม/i.test(q))) {
     replies.push({
       ...CHAR_META.fin,
-      text: `สรุปงบเริ่มต้นจริงที่บอสต้องเตรียมมี 3 ก้อนครับ:\n1) ค่ามัดจำ/เครดิต Registrar: ถ้าเลือก Openprovider เติมเครดิต ~1,500–2,000฿ + ค่าสมาชิก ~$9.90/เดือน (~342฿) | ถ้าเลือก ResellerClub เติมเครดิต ~3,000฿ (ไม่มีรายเดือน)\n2) ระบบรับเงิน PromptPay QR (Omise / Stripe): ค่าเปิด 0฿ หักค่าธรรมเนียมเฉพาะตอนขายได้ 1.65%\n3) Hosting + PostgreSQL (Vercel + Supabase/Neon): 0฿/เดือน ในช่วงเริ่มต้น\nรวมแล้วใช้ทุนหมุนเวียนเริ่มต้นประมาณ 2,000–3,500 บาท ก็เปิดขายจริงได้ทันทีครับ!`,
+      text: `สรุปงบเริ่มต้นจริงที่บอสต้องเตรียมมี 3 ก้อนครับ:\n1) ค่ามัดจำ Registrar: Openprovider เติมเครดิต ~1,500–2,000฿ + ค่าสมาชิก ~$9.90/เดือน (~342฿) | ResellerClub เติมเครดิต ~3,000฿ (ไม่มีรายเดือน)\n2) PromptPay QR (Omise/Stripe): ค่าเปิด 0฿ หักค่าธรรมเนียมเฉพาะตอนขายได้ 1.65%\n3) Hosting + PostgreSQL (Vercel + Supabase/Neon): 0฿/เดือน ช่วงเริ่มต้น\nรวมใช้ทุนหมุนเวียนเริ่มต้นประมาณ 2,000–3,500 บาท ก็เปิดขายจริงได้ทันทีครับ!`,
       canvasSpeech: "ทุนเริ่มต้น ~2,000–3,500฿ เปิดร้านได้เลย!",
       action: null,
-      followups: [
-        "ถ้าขาย .com ราคา 399 บาท กี่โดเมนถึงคืนทุน?",
-        "ถ้าตั้งราคา .com ที่ 379 บาท จะได้กำไรกี่บาท?"
-      ]
+      followups: ["ถ้าขาย .com ราคา 399 บาท กี่โดเมนถึงคืนทุน?", "ถ้าตั้งราคา .com ที่ 379 บาท จะได้กำไรกี่บาท?"]
     });
-    return replies;
+    return { replies, taskMutation };
   }
 
-  // 2. FX Rate scenario
   if (isFxQuestion && nums.length > 0) {
     const newFx = nums.find((n) => n >= 25 && n <= 45) || 36;
     const sim = computeFinMetrics(state, null, newFx);
     replies.push({
       ...CHAR_META.fin,
-      text: `ลองจำลองเรทเงิน USD/THB = ${sim.fx} บาท ให้แล้วครับ (ใช้ ${sim.registrarName}):\n• ต้นทุน .com ($${sim.costUsd}) = ${sim.wholesaleThb} บาท\n• ที่ราคาขาย ${sim.retailCom}฿ + VAT 7% (ค่าธรรมเนียม QR ${sim.gatewayFee}฿)\n• กำไรสุทธิจะเหลือ ${sim.netProfit.toFixed(2)} บาท/โดเมน ${sim.netProfit < 15 ? "(บางมาก แนะนำตั้ง Safety Margin ขาย 419฿+ ครับ)" : "(ยังกำไรปลอดภัยครับ)"}`,
+      text: `ลองจำลองเรทเงิน USD/THB = ${sim.fx} บาท (${sim.registrarName}):\n• ต้นทุน .com ($${sim.costUsd}) = ${sim.wholesaleThb} บาท\n• ที่ราคาขาย ${sim.retailCom}฿ (หัก QR ${sim.fee ? sim.fee : sim.gatewayFee}฿)\n• กำไรสุทธิเหลือ ${sim.netProfit.toFixed(2)} บาท/โดเมน ${sim.netProfit < 15 ? "(บางมาก แนะนำตั้ง 419฿+ เพื่อกันค่าเงินผันผวนครับ)" : "(ยังกำไรปลอดภัยครับ)"}`,
       canvasSpeech: `เรท ${sim.fx}฿ → กำไร ${sim.netProfit.toFixed(0)}฿/โดเมน`,
       action: { label: `⚡ จำลองเรทเงิน ${sim.fx}฿ ในตัวคำนวณ`, type: "set_fx", value: sim.fx },
-      followups: [
-        "ถ้าตั้งราคา .com ที่ 419 บาท กำไรเท่าไหร่?",
-        "วางระบบแจ้งเตือนเวลาดอลลาร์ขึ้นได้ไหม?"
-      ]
+      followups: ["ถ้าตั้งราคา .com ที่ 419 บาท จะได้กำไรกี่บาท?", "ต้องใช้เงินทุนเริ่มต้นทั้งหมดกี่บาท?"]
     });
-    return replies;
+    return { replies, taskMutation };
   }
 
-  // 3. Custom Price / Profit Question
   if ((isPriceOrProfit || targetHead === "fin") && !isTaxQuestion && !isVolumeTarget) {
     const candidatePrice = nums.find((n) => n >= 90 && n <= 3000) || null;
     const sim = computeFinMetrics(state, candidatePrice);
     const diffMarket = 650 - sim.retailCom;
     const actionObj = candidatePrice && candidatePrice >= 350 && candidatePrice <= 650
-      ? { label: `⚡ ปรับราคา .com เป็น ${sim.retailCom}฿ ตามที่ถาม`, type: "set_com_price", value: sim.retailCom }
+      ? { label: `⚡ สั่ง Fin ปรับราคา .com เป็น ${sim.retailCom}฿`, type: "set_com_price", value: sim.retailCom }
       : null;
 
     replies.push({
@@ -117,10 +268,7 @@ function buildDeterministicReplies(question, targetHead = "all", state = {}) {
       text: `คำนวณราคาขาย .com ที่ ${sim.retailCom} บาท/ปี (${sim.registrarName}, FX ${sim.fx}฿):\n• ต้นทุนจาก Registrar: ${sim.wholesaleThb} ฿ ($${sim.costUsd})\n• ลูกค้าโอนรวม VAT 7%: ${sim.customerTotal} ฿ (หัก PromptPay QR 1.65% = ${sim.gatewayFee} ฿)\n• กำไรสุทธิเข้าบริษัท: ${sim.netProfit >= 0 ? "+" : ""}${sim.netProfit.toFixed(2)} ฿/โดเมน\n${sim.isOp ? `• จุดคุ้มทุนค่าสมาชิก Openprovider (~${sim.monthlyFee}฿/ด.): ${sim.breakEven > 0 ? sim.breakEven + " โดเมน/เดือน" : "ต้องตั้งราคาเกินทุนก่อนครับ"}` : "• ไม่มีค่ารายเดือน กำไรเข้าตั้งแต่วันแรกที่ขายได้"}`,
       canvasSpeech: `ขาย ${sim.retailCom}฿ → กำไร ${sim.netProfit.toFixed(2)}฿`,
       action: actionObj,
-      followups: [
-        "ต้องใช้เงินทุนเริ่มต้นทั้งหมดกี่บาท?",
-        "ถ้าดอลลาร์ขึ้นเป็น 36.5 บาท กำไรเหลือเท่าไหร่?"
-      ]
+      followups: ["ต้องใช้เงินทุนเริ่มต้นทั้งหมดกี่บาท?", "ถ้าดอลลาร์ขึ้นเป็น 36.5 บาท กำไรเหลือเท่าไหร่?"]
     });
     if (diffMarket > 0 && targetHead === "all") {
       replies.push({
@@ -131,176 +279,124 @@ function buildDeterministicReplies(question, targetHead = "all", state = {}) {
         followups: []
       });
     }
-    return replies;
+    return { replies, taskMutation };
   }
 
-  // 4. Volume / Break-even / Target Profit
   if (isVolumeTarget) {
     const targetProfit = nums.find((n) => n >= 1000) || 10000;
     const perDomain = Math.max(1, base.netProfit);
     const needed = Math.ceil((targetProfit + base.monthlyFee) / perDomain);
     replies.push({
       ...CHAR_META.fin,
-      text: `ที่กำไรสุทธิปัจจุบัน ${base.netProfit.toFixed(2)}฿/โดเมน (ขาย ${base.retailCom}฿ ผ่าน ${base.registrarName}):\n• จุดคุ้มทุนค่า SaaS รายเดือน: ${base.breakEven || 1} โดเมน/เดือน\n• ถ้าบอสอยากได้กำไรสุทธิเดือนละ ${targetProfit.toLocaleString()} บาท จากค่าโดเมนอย่างเดียว ต้องขายประมาณ ${needed.toLocaleString()} โดเมน/เดือน\n• แต่ถ้าใช้กลยุทธ์พ่วงแพ็กเกจทำเว็บ P.T. Tect Studio (กำไร 4,500฿+/งาน) ขายแค่ 3 โปรเจกต์ก็ทะลุเป้าแล้วครับ!`,
+      text: `ที่กำไรสุทธิปัจจุบัน ${base.netProfit.toFixed(2)}฿/โดเมน (ขาย ${base.retailCom}฿ ผ่าน ${base.registrarName}):\n• จุดคุ้มทุนค่า SaaS รายเดือน: ${base.breakEven || 1} โดเมน/เดือน\n• ถ้าบอสอยากได้กำไรสุทธิเดือนละ ${targetProfit.toLocaleString()} บาท จากค่าโดเมนอย่างเดียว ต้องขาย ~${needed.toLocaleString()} โดเมน/เดือน\n• แต่ถ้าพ่วงแพ็กเกจทำเว็บ P.T. Tect Studio (กำไร 4,500฿+/งาน) ขายแค่ 3 โปรเจกต์ก็ทะลุเป้าแล้วครับ!`,
       canvasSpeech: `เป้า ${targetProfit.toLocaleString()}฿ → ~${needed} โดเมน`,
       action: null,
-      followups: [
-        "เราจะหาลูกค้า 100 เจ้าแรกจากช่องทางไหน?",
-        "ถ้าตั้งราคา .com ที่ 449 บาท ต้องขายกี่โดเมน?"
-      ]
+      followups: ["เราจะหาลูกค้า 100 เจ้าแรกจากช่องทางไหน?"]
     });
-    return replies;
+    return { replies, taskMutation };
   }
 
-  // 5. Tax & Accounting
   if (isTaxQuestion || targetHead === "mint") {
     replies.push({
       ...CHAR_META.mint,
-      text: `ฝั่งบัญชีและภาษีวาง Flow ไว้ 2 แบบตามประเภทลูกค้าครับ:\n1) ลูกค้าบุคคลทั่วไป: ระบบคำนวณ VAT 7% บวกในหน้า Checkout อัตโนมัติ (เช่น ${base.retailCom}฿ + VAT ${base.vat}฿ = ${base.customerTotal}฿) แล้วส่งออกใบกำกับภาษีแบบย่อทางอีเมล\n2) ลูกค้าบริษัท/คลินิก: เลือกกรอกเลขผู้เสียภาษี + อัปโหลดใบ 50 ทวิ หัก ณ ที่จ่าย 3% (${(base.retailCom * 0.03).toFixed(2)}฿) ระบบบันทึกยอดโอนสุทธิในตาราง domain_orders ให้ทันทีครับ`,
+      text: `ฝั่งบัญชีและภาษีวาง Flow ไว้ 2 แบบครับ:\n1) บุคคลทั่วไป: คำนวณ VAT 7% บวกในหน้า Checkout (${base.retailCom}฿ + VAT ${base.vat}฿ = ${base.customerTotal}฿) ออกใบกำกับภาษีแบบย่อส่งอีเมล\n2) บริษัท/คลินิก: กรอกเลขผู้เสียภาษี + อัปโหลดใบ 50 ทวิ หัก ณ ที่จ่าย 3% (${(base.retailCom * 0.03).toFixed(2)}฿) ระบบบันทึกใน domain_orders ให้อัตโนมัติครับ`,
       canvasSpeech: "รองรับ VAT 7% + หัก ณ ที่จ่าย 3%",
       action: { label: "⚡ เปิดโหมดรับโอนบริษัท + WHT 3%", type: "set_payment", value: "promptpay_wht" },
-      followups: [
-        "ต้องจด VAT เมื่อไหร่ถ้าเพิ่งเริ่ม?",
-        "ต้นทุนซื้อโดเมนจากต่างประเทศลงบัญชีรายจ่ายยังไง?"
-      ]
+      followups: ["ต้องใช้เงินทุนเริ่มต้นทั้งหมดกี่บาท?"]
     });
-    return replies;
+    return { replies, taskMutation };
   }
 
-  // 6. THNIC .co.th / .in.th & Compliance
   if (isThDomain || targetHead === "guard") {
     replies.push({
       ...CHAR_META.guard,
-      text: `สำหรับการจดโดเมนไทย (.co.th / .in.th) ต้องผ่านผู้รับจดที่เป็นพาร์ทเนอร์ของ THNIC ครับ (Openprovider/ResellerClub จด .th ไม่ได้):\n• .in.th (ต้นทุน ~500฿ ขาย ~590฿): บุคคลธรรมดาใช้รูปบัตรประชาชน/พาสปอร์ต 1 ใบ อนุมัติใน 1–24 ชม.\n• .co.th (ต้นทุน ~759฿ ขาย ~850฿): ต้องแนบหนังสือรับรองบริษัท หรือ ภ.พ.20 ที่ชื่อตรงกับโดเมน\n• ข้อควรระวัง ICANN: โดเมนใหม่ทุกตัวติด Transfer Lock 60 วัน และเราจะเปิด WHOIS Privacy ฟรีให้ลูกค้า .com/.net/.ai/.io ทุกคนครับ`,
+      text: `สำหรับการจดโดเมนไทย (.co.th / .in.th) ต้องผ่านพาร์ทเนอร์ THNIC ครับ:\n• .in.th (ทุน ~500฿ ขาย ~590฿): ใช้รูปบัตรประชาชน 1 ใบ อนุมัติใน 1–24 ชม.\n• .co.th (ทุน ~759฿ ขาย ~850฿): ต้องแนบหนังสือรับรองบริษัทหรือ ภ.พ.20 ที่ชื่อตรงกับโดเมน\n• ข้อควรระวัง ICANN: โดเมนใหม่ติด Transfer Lock 60 วัน และเราจะเปิด WHOIS Privacy ฟรีให้ลูกค้า .com/.net/.ai/.io ทุกคนครับ`,
       canvasSpeech: ".co.th ใช้ ภ.พ.20 / .in.th ใช้บัตร ปชช.",
       action: null,
-      followups: [
-        "ถ้าลูกค้าย้ายโดเมนมาจาก GoDaddy ต้องทำยังไง?",
-        "ตาราง Database เก็บเอกสาร .co.th ไว้ตรงไหน?"
-      ]
+      followups: ["ลูกค้าย้ายโดเมนมาจาก GoDaddy มาที่เราต้องทำยังไง?"]
     });
-    return replies;
+    return { replies, taskMutation };
   }
 
-  // 7. Payment Succeeded but Registration Failed / Race Condition
   if (isFailureOrRace) {
     replies.push({
       ...CHAR_META.bolt,
-      text: `เคสสำคัญมากครับ! ถ้าลูกค้าสแกน PromptPay สำเร็จแล้ว แต่ API จดโดเมนเกิด Error (เช่น มีคนตัดหน้าจดไปเสี้ยววินาที หรือเครดิตใน Openprovider ไม่พอ) Backend ของเราจะทำงาน 3 ขั้นตอนอัตโนมัติ:\n1) ใช้ Idempotency Key (gateway_ref) กันตัดเงินซ้ำ และเปลี่ยน payment_status เป็น 'paid_pending_retry'\n2) ถ้าระบบยิง Retry 3 ครั้งแล้วยังไม่สำเร็จ (เช่น โดเมนถูกคนอื่นจดตัดหน้า) จะแจ้งเตือนด่วนเข้า LINE OA ทันที\n3) ระบบเสนอให้ลูกค้าเลือก "เปลี่ยนชื่อโดเมนใหม่ทันทีโดยไม่ต้องจ่ายเพิ่ม" หรือกด "คืนเงินอัตโนมัติผ่าน PromptPay/API" ภายใน 24 ชม. ครับ`,
+      text: `เคสจ่าย PromptPay สำเร็จแล้วแต่ API จดโดเมนเกิด Error ระบบป้องกัน 3 ชั้นครับ:\n1) ใช้ Idempotency Key (gateway_ref) กันตัดเงินซ้ำ และตั้งสถานะ paid_pending_retry\n2) ถ้ายิง Retry 3 ครั้งแล้วยังไม่สำเร็จ (เช่น โดนตัดหน้าจดไปเสี้ยววินาที) แจ้งเตือนด่วนเข้า LINE OA ทันที\n3) ให้ลูกค้าเลือกเปลี่ยนชื่อโดเมนใหม่โดยไม่ต้องจ่ายเพิ่ม หรือคืนเงินอัตโนมัติภายใน 24 ชม. ครับ`,
       canvasSpeech: "มี Idempotency + Retry + คืนเงินอัตโนมัติ",
-      action: null,
-      followups: [
-        "ขอดูโครงสร้าง Database ทั้ง 5 ตารางหน่อย",
-        "ระบบเช็คชื่อโดเมนว่างทำงานยังไงไม่ให้โดน Block?"
-      ]
+      action: { label: "👁️ ตรวจโค้ด Webhook ของ Bolt", type: "inspect_char", value: "bolt" },
+      followups: ["ขอดูโครงสร้าง Database ทั้ง 5 ตารางหน่อย"]
     });
-    return replies;
+    return { replies, taskMutation };
   }
 
-  // 8. Database Schema
   if (isDbQuestion || targetHead === "archi") {
     replies.push({
       ...CHAR_META.archi,
-      text: `โครงสร้าง PostgreSQL (ไฟล์ database/schema.sql) ออกแบบไว้ 5 ตารางหลักครับ:\n1) users — เก็บข้อมูลลูกค้า, เลขผู้เสียภาษี (tax_id), ที่อยู่ออกบิล\n2) tld_pricing_catalog — เก็บต้นทุน USD, ราคาขายปลีก, ราคาโปร 99฿, และราคาต่ออายุแยกตามนามสกุล\n3) domains — เก็บ domain_name, provider_domain_id, auto_renew, วันหมดอายุ (expires_at) และ nameservers แบบ JSONB\n4) domain_orders — บันทึกประวัติจ่ายเงิน PromptPay/บัตร/WHT, VAT 7%, และ gateway_ref (Unique)\n5) dns_records — เก็บ A, CNAME, MX, TXT, TTL สำหรับให้ลูกค้าแก้ DNS เองบนหน้าเว็บครับ`,
+      text: `โครงสร้าง PostgreSQL (database/schema.sql) มี 5 ตารางหลักครับ:\n1) users — ข้อมูลลูกค้าและเลขผู้เสียภาษี\n2) tld_pricing_catalog — ต้นทุน USD, ราคาขาย, โปร 99฿, ราคาต่ออายุ\n3) domains — ชื่อโดเมน, provider_domain_id, วันหมดอายุ, nameservers (JSONB)\n4) domain_orders — ยอดโอน PromptPay/WHT, VAT 7%, gateway_ref\n5) dns_records — เก็บ A, CNAME, MX, TXT, TTL สำหรับลูกค้าแก้เองครับ`,
       canvasSpeech: "PostgreSQL 5 ตาราง + JSONB Nameservers",
-      action: { label: "⚡ เปิดดูหน้าจอ Database ของ Archi", type: "inspect_char", value: "archi" },
-      followups: [
-        "ระบบแจ้งเตือนโดเมนใกล้หมดอายุดึงข้อมูลยังไง?",
-        "ถ้าลูกค้าสแกนจ่ายเงินแล้ว แต่จดโดเมนไม่สำเร็จ ระบบทำยังไง?"
-      ]
+      action: { label: "👁️ เปิดดูหน้าจอ Database ของ Archi", type: "inspect_char", value: "archi" },
+      followups: ["สั่ง Archi: เพิ่มตาราง coupons โค้ดส่วนลดใน Database"]
     });
-    return replies;
+    return { replies, taskMutation };
   }
 
-  // 9. Domain Transfer
   if (isTransferQuestion) {
     replies.push({
       ...CHAR_META.sky,
-      text: `ลูกค้าย้ายโดเมนมาจาก GoDaddy / Namecheap / HostAtom มาที่เราทำได้ใน 3 ขั้นตอนครับ:\n1) ให้ลูกค้าปลด Lock โดเมน (Registrar Lock = OFF) และกดขอรหัส EPP / Auth Code จากเจ้าเดิม\n2) กรอกชื่อโดเมน + EPP Code ในหน้าเว็บเรา จ่ายค่าต่ออายุล่วงหน้า 1 ปี (${base.retailCom}฿) — วันหมดอายุเดิมจะไม่หายและบวกเพิ่มให้ 1 ปีเต็ม!\n3) ระบบยิง Transfer API ไปที่ ${base.isOp ? "Openprovider" : "ResellerClub"} รออนุมัติ 1–5 วัน (หรือกด Approve ลิงก์ยืนยันในอีเมลเพื่อย้ายเสร็จภายใน 30 นาทีครับ)`,
+      text: `ลูกค้าย้ายโดเมนมาจาก GoDaddy / Namecheap / HostAtom มาที่เราทำได้ใน 3 ขั้นตอนครับ:\n1) ปลด Registrar Lock และขอรหัส EPP / Auth Code จากเจ้าเดิม\n2) กรอกชื่อโดเมน + EPP Code จ่ายค่าต่ออายุ 1 ปี (${base.retailCom}฿) — วันใช้งานเดิมไม่หายและบวกเพิ่มให้ 1 ปีเต็ม!\n3) ระบบยิง Transfer API รอ Approve อีเมล เสร็จไวสุดใน 30 นาทีครับ`,
       canvasSpeech: "ย้ายค่ายใช้ EPP Code + วันใช้งานไม่หาย!",
       action: null,
-      followups: [
-        "เราจะหาลูกค้า 100 เจ้าแรกจากช่องทางไหน?",
-        "ถ้าตั้งราคา .com ที่ 399 บาท กำไรกี่บาท?"
-      ]
+      followups: ["เราจะหาลูกค้า 100 เจ้าแรกจากช่องทางไหน?"]
     });
-    return replies;
+    return { replies, taskMutation };
   }
 
-  // 10. Marketing & First 100 Customers
   if (isMarketingQuestion || targetHead === "nova") {
     replies.push({
       ...CHAR_META.nova,
-      text: `แผนหาลูกค้า 100 เจ้าแรกของทีมการตลาดแบ่งเป็น 3 ช่องทางครับ:\n1) พ่วงแพ็กเกจทำเว็บ P.T. Tect Studio (โปร .com ปีแรก 99฿): คลินิกทันตกรรม รีสอร์ต และ SME ที่ทำเว็บกับเราอยู่แล้ว ได้ฐานลูกค้าต่ออายุยาวทุกปี\n2) เปรียบเทียบราคาตรงจุดเจ็บ: ยิงคอนเทนต์ "ต่ออายุ .com ปีละ 429฿ vs เจ้าใหญ่ 750฿+ แถมฟรี WHOIS Privacy & ตั้ง DNS ภาษาไทย"\n3) เครื่องมือฟรีดึง Traffic (SEO + Free Tools): ต่อยอดจากหน้าเว็บ Tools ของสตูดิโอ เช่น เครื่องมือเช็ค DNS/WHOIS และตัวช่วยตั้งชื่อโดเมนธุรกิจ AI ครับ`,
+      text: `แผนหาลูกค้า 100 เจ้าแรกของทีมการตลาดครับ:\n1) พ่วงแพ็กเกจทำเว็บ P.T. Tect Studio (โปร .com ปีแรก 99฿) กับคลินิกและรีสอร์ต\n2) ยิงคอนเทนต์เปรียบเทียบจุดเจ็บ: "ต่ออายุ .com ปีละ 429฿ vs เจ้าใหญ่ 750฿+ แถมฟรี WHOIS Privacy & ตั้ง DNS ภาษาไทย"\n3) ปล่อยเครื่องมือฟรีเช็ค DNS/WHOIS บนเว็บสตูดิโอเพื่อดึง Organic Traffic ครับ`,
       canvasSpeech: "โปร 99฿ พ่วงเว็บ + ย้ำราคาต่ออายุถูก 429฿",
-      action: { label: "⚡ ลองเปิดโหมดโปร 99฿ พ่วงเว็บ", type: "set_pricing", value: "bundle_99" },
-      followups: [
-        "ลูกค้าย้ายโดเมนมาจาก GoDaddy มาที่เราต้องทำยังไง?",
-        "ต้องใช้เงินทุนเริ่มต้นทั้งหมดกี่บาท?"
-      ]
+      action: { label: "👁️ ดูแผนการตลาดของ Nova", type: "inspect_char", value: "nova" },
+      followups: ["สั่ง Fin & Nova: ล็อกราคา .com ที่ 399฿ + โปรพ่วงเว็บ 99฿"]
     });
-    return replies;
+    return { replies, taskMutation };
   }
 
-  // 11. Backend & DNS Infra
   if (isBackendDns || targetHead === "bolt") {
     replies.push({
       ...CHAR_META.bolt,
-      text: `ฝั่ง Backend (/api/check และ backend/domain_service.py) ทำงานแบบ 2 ชั้นครับ:\n• ชั้นค้นหาเร็ว: ยิงเช็ค RDAP + Cloudflare DNS-over-HTTPS (ฟรี ไม่เสียโควตา API และเร็ว < 200ms) ถ้าบอสลองค้นหาในแท็บ "เว็บขายโดเมน (Live Demo)" ตอนนี้ ยิง API จริงบน Vercel แล้วครับ\n• ชั้นสั่งจดจริง: เมื่อ PromptPay Webhook ส่ง event 'charge.succeeded' มา ระบบจะยิงไปที่ ${base.isOp ? "Openprovider /v1beta/domains" : "ResellerClub /domains/register.json"} พร้อมเปิด Private WHOIS และชี้ ns1/ns2.pttect-dns.net ให้ทันที`,
+      text: `ฝั่ง Backend (/api/check และ backend/domain_service.py) ทำงาน 2 ชั้นครับ:\n• เช็คโดเมนว่าง: ใช้ RDAP + Cloudflare DoH (< 200ms ไม่เปลืองโควตา)\n• จดโดเมนจริง: เมื่อ PromptPay Webhook สำเร็จ ยิงเข้า ${base.isOp ? "Openprovider /v1beta/domains" : "ResellerClub /domains/register.json"} พร้อมเปิด WHOIS Privacy และตั้ง Nameservers อัตโนมัติครับ`,
       canvasSpeech: "RDAP + Cloudflare DoH < 200ms จดอัตโนมัติ",
-      action: { label: "⚡ ไปทดสอบเช็คโดเมนจริงใน Storefront", type: "open_storefront", value: true },
-      followups: [
-        "ถ้าลูกค้าสแกนจ่ายเงินแล้ว แต่จดโดเมนไม่สำเร็จ ระบบทำยังไง?",
-        "ขอดูโครงสร้าง Database ทั้ง 5 ตารางหน่อย"
-      ]
+      action: { label: "👁️ ตรวจโค้ด Backend ของ Bolt", type: "inspect_char", value: "bolt" },
+      followups: ["สั่ง Pixel & Bolt: เพิ่มระบบค้นหาโดเมนชุดใหญ่ (Bulk Search)"]
     });
-    return replies;
+    return { replies, taskMutation };
   }
 
-  // 12. Frontend & UX
   if (isFrontendQuestion || targetHead === "pixel") {
     replies.push({
       ...CHAR_META.pixel,
-      text: `ฝั่ง Frontend ออกแบบให้ลูกค้าปิดการขายได้ใน 3 คลิกครับ:\n1) ช่องค้นหาเดียวเช็คพร้อมกัน 6 นามสกุล (.com, .net, .org, .io, .ai, .in.th) พร้อมป้ายบอกว่าประหยัดกว่าตลาดกี่บาท\n2) ตะกร้า + PromptPay QR ในหน้าเดียว รองรับจอมือถือ 360px ไม่ต้องสลับหลายหน้า\n3) ${state.mvpScope === "full_dns" ? "เปิด Dashboard ให้ลูกค้ากดเพิ่ม/แก้ A, CNAME, TXT Records เองได้ทันทีใน Scope เฟส 1 ครับ" : "เน้นจ่ายเงินเร็วที่สุดก่อน แล้วค่อยเปิด DNS Dashboard ในเฟส 2 ตาม Scope ที่เลือกครับ"}`,
+      text: `ฝั่ง Frontend ออกแบบให้ปิดการขายใน 3 คลิก: ช่องค้นหาเดียวเช็คครบ 6 นามสกุล + ป้ายเทียบราคาคู่แข่ง + ตะกร้า PromptPay QR ในหน้าเดียว รองรับมือถือ 360px และมีหน้า Dashboard ให้ลูกค้าแก้ DNS เองได้ครับ`,
       canvasSpeech: "ค้นหา → สแกน PromptPay จบใน 3 คลิก",
-      action: { label: "⚡ ลองเล่นหน้าเว็บจริงที่ Pixel ทำ", type: "open_storefront", value: true },
-      followups: [
-        "ถ้าตั้งราคา .com ที่ 399 บาท จะได้กำไรกี่บาท?",
-        "เราจะหาลูกค้า 100 เจ้าแรกจากช่องทางไหน?"
-      ]
+      action: { label: "👁️ ตรวจโค้ด + QA Sandbox ของ Pixel", type: "inspect_char", value: "pixel" },
+      followups: ["สั่ง Pixel & Bolt: เพิ่มระบบค้นหาโดเมนชุดใหญ่ (Bulk Search)"]
     });
-    return replies;
+    return { replies, taskMutation };
   }
 
-  // 13. Fallback targeted to specific head or PM ปอนด์
-  if (targetHead !== "all" && CHAR_META[targetHead]) {
-    const meta = CHAR_META[targetHead];
-    replies.push({
-      ...meta,
-      text: `${meta.sender} รับทราบคำถาม "${q}" ครับ! ตอนนี้แผนกของเรากำลังทำงานตามแผน (${base.registrarName}, ขาย .com ${base.retailCom}฿, กำไรสุทธิ ${base.netProfit.toFixed(2)}฿/โดเมน) ถ้าบอสต้องการลงรายละเอียดเฉพาะจุด เช่น ตัวเลขต้นทุน ระบบ API โครงสร้างฐานข้อมูล หรือกลยุทธ์หาลูกค้า พิมพ์ถามเจาะจงหรือกดปุ่มคำถามแนะนำด้านบนได้เลยครับ`,
-      canvasSpeech: `รับทราบครับบอส! พร้อมตอบทุกเรื่อง`,
-      action: null,
-      followups: [
-        "ต้องใช้เงินทุนเริ่มต้นทั้งหมดกี่บาท?",
-        "ถ้าตั้งราคา .com ที่ 379 บาท จะได้กำไรกี่บาท?"
-      ]
-    });
-    return replies;
-  }
-
-  // General PM ปอนด์ coordination reply
+  const fallbackMeta = CHAR_META[targetHead] || CHAR_META["pm-pond"];
   replies.push({
-    ...CHAR_META["pm-pond"],
-    text: `รับทราบคำถาม "${q}" ครับบอส! จากสถานะบริษัทตอนนี้ (${base.registrarName}, ขาย .com ${base.retailCom}฿/ปี, กำไรสุทธิ ${base.netProfit.toFixed(2)}฿/โดเมน) ทุกทีมพร้อมลงลึกให้บอสเลยครับ บอสอยากเจาะลึกฝั่งไหนต่อเลือกกดคำถามแนะนำด้านบน หรือเลือกชื่อหัวหน้าทีมที่ต้องการถามได้เลยครับ`,
-    canvasSpeech: "ทุกทีมพร้อมตอบครับบอส!",
+    ...fallbackMeta,
+    text: `${fallbackMeta.sender} รับทราบครับบอส! ตอนนี้บริษัทอ้างอิง ${base.registrarName} ราคาขาย .com ${base.retailCom}฿/ปี (กำไรสุทธิ ${base.netProfit.toFixed(2)}฿) บอสสามารถถามเจาะลึกตัวเลข โครงสร้างระบบ หรือพิมพ์ขึ้นต้นว่า "สั่ง..." เพื่อมอบหมายงานใหม่ให้ทีมได้ทันทีครับ`,
+    canvasSpeech: "พร้อมรับคำสั่งและตอบคำถามครับบอส!",
     action: null,
     followups: [
-      "ต้องใช้เงินทุนเริ่มต้นทั้งหมดกี่บาท?",
-      "ถ้าลูกค้าอยากจด .co.th หรือ .in.th ต้องทำยังไง?",
-      "เราจะหาลูกค้า 100 เจ้าแรกจากช่องทางไหน?"
+      "สรุปงานทุกแผนกตอนนี้ให้ฟังหน่อย",
+      "สั่ง Archi: เพิ่มตาราง coupons โค้ดส่วนลดใน Database",
+      "ถ้าตั้งราคา .com ที่ 379 บาท จะได้กำไรกี่บาท?"
     ]
   });
-  return replies;
+  return { replies, taskMutation };
 }
 
 async function tryGeminiReply(question, targetHead, state) {
@@ -308,24 +404,21 @@ async function tryGeminiReply(question, targetHead, state) {
   if (!apiKey) return null;
 
   const metrics = computeFinMetrics(state);
-  const sysPrompt = `You are roleplaying the department heads of "PT Domain & Cloud Co., Ltd.", a real Thai domain reseller company.
-Live company state:
-- Registrar SaaS: ${metrics.registrarName} ($${metrics.costUsd}/yr for .com)
-- FX Rate: ${metrics.fx} THB/USD (Wholesale .com = ${metrics.wholesaleThb} THB)
-- Selling price (.com): ${metrics.retailCom} THB/yr (VAT 7% = ${metrics.vat} THB, PromptPay QR fee 1.65% = ${metrics.gatewayFee} THB, Net Profit = ${metrics.netProfit} THB)
-- MVP Scope: ${state.mvpScope || "full_dns"}
-Target speaker requested by CEO: ${targetHead} (if "all", pick 1-2 most relevant heads from: pm-pond, fin, mint, bolt, pixel, archi, cloudy, nova, milo, sky, guard).
-
-Return ONLY strict JSON matching:
+  const sysPrompt = `You are orchestrating the department heads of "PT Domain & Cloud Co., Ltd." answering and taking orders from the CEO (Boss).
+Live state: Registrar=${metrics.registrarName}, FX=${metrics.fx} THB/USD, .com Wholesale=${metrics.wholesaleThb} THB, Retail=${metrics.retailCom} THB, NetProfit=${metrics.netProfit} THB.
+Target speaker: ${targetHead}.
+If the Boss gives a command (starts with สั่ง/ให้/เพิ่ม/แก้/เปลี่ยน/ล็อก), include a taskMutation object { "assignTo": "<charId>", "taskTitle": "...", "codePatchType": "custom_task", "deliverableTitle": "..." }.
+Return strict JSON:
 {
+  "taskMutation": null,
   "replies": [
     {
-      "charId": "fin",
-      "sender": "Fin (CFO)",
-      "role": "Head of Finance",
-      "text": "concise, practical Thai answer with exact numbers/technical steps",
-      "canvasSpeech": "short <= 38 chars Thai summary for 2.5D speech bubble",
-      "followups": ["short Thai follow-up question 1", "short Thai follow-up question 2"]
+      "charId": "pm-pond",
+      "sender": "PM ปอนด์",
+      "role": "Project Manager",
+      "text": "Thai response",
+      "canvasSpeech": "short Thai <= 38 chars",
+      "followups": ["short follow-up 1"]
     }
   ]
 }`;
@@ -338,8 +431,8 @@ Return ONLY strict JSON matching:
         headers: { "Content-Type": "application/json" },
         signal: AbortSignal.timeout(8000),
         body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: `${sysPrompt}\n\nCEO Question: ${question}` }] }],
-          generationConfig: { responseMimeType: "application/json", temperature: 0.4 }
+          contents: [{ role: "user", parts: [{ text: `${sysPrompt}\n\nBoss Message: ${question}` }] }],
+          generationConfig: { responseMimeType: "application/json", temperature: 0.35 }
         })
       }
     );
@@ -349,7 +442,7 @@ Return ONLY strict JSON matching:
     if (!rawText) return null;
     const parsed = JSON.parse(rawText);
     if (Array.isArray(parsed.replies) && parsed.replies.length > 0) {
-      return parsed.replies;
+      return { replies: parsed.replies, taskMutation: parsed.taskMutation || null };
     }
   } catch (_) {
     return null;
@@ -368,11 +461,7 @@ export default async function handler(req, res) {
 
   let body = req.body;
   if (typeof body === "string") {
-    try {
-      body = JSON.parse(body);
-    } catch (_) {
-      body = {};
-    }
+    try { body = JSON.parse(body); } catch (_) { body = {}; }
   }
   const question = String(body?.question || "").trim();
   const targetHead = String(body?.targetHead || "all");
@@ -382,11 +471,11 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "Missing question in request body" });
   }
 
-  const aiReplies = await tryGeminiReply(question, targetHead, state);
-  if (aiReplies) {
-    return res.status(200).json({ source: "gemini_2_5_flash", replies: aiReplies });
+  const aiResult = await tryGeminiReply(question, targetHead, state);
+  if (aiResult) {
+    return res.status(200).json({ source: "gemini_2_5_flash", ...aiResult });
   }
 
-  const replies = buildDeterministicReplies(question, targetHead, state);
-  return res.status(200).json({ source: "deterministic_engine", replies });
+  const result = buildDeterministicResponse(question, targetHead, state);
+  return res.status(200).json({ source: "deterministic_engine", ...result });
 }
