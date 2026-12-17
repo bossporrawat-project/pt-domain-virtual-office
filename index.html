@@ -239,6 +239,8 @@
       selectedCharId: 'pm-pond',
       activeMode: 'inspector', // 'inspector' | 'meeting' | 'storefront'
       showBubbles: true,
+      chatTargetHead: 'all',
+      isChatLoading: false,
       cart: [],
       lastSearchResults: [],
       lastSearchRoot: 'pttect',
@@ -254,8 +256,8 @@
         { domain: 'pttect-studio.com', type: 'TXT', host: '@', value: 'v=spf1 include:_spf.google.com ~all', ttl: 3600 }
       ],
       meetingChat: [
-        { sender: 'PM ปอนด์', role: 'Project Manager', time: '09:45', text: 'สวัสดีครับบอส! ทีม Engineering, Database, Finance และ Marketing เตรียมงานโครงสร้างบริษัทขายโดเมนพร้อมแล้ว ตอนนี้ติด 4 หัวข้อตัดสินใจจากบอสเพื่อให้ทั้งบริษัทเดินต่อพร้อมกันครับ' },
-        { sender: 'Fin (CFO)', role: 'Head of Finance', time: '09:46', text: 'ฝั่งการเงินคำนวณต้นทุน Openprovider ($10.44) เทียบ ResellerClub ($11.20) ไว้แล้วครับ ถ้าบอสเลือกเน้นขายถูกกว่าเจ้าอื่น แนะนำ Openprovider + PromptPay QR (ค่าธรรมเนียมแค่ 1.65%) ครับ' }
+        { charId: 'pm-pond', sender: 'PM ปอนด์', role: 'Project Manager', time: '09:45', text: 'สวัสดีครับบอส! ทีม Engineering, Database, Finance และ Marketing เตรียมงานโครงสร้างบริษัทขายโดเมนพร้อมแล้ว บอสกดเลือกคำตอบ 4 ข้อด้านบน หรือพิมพ์/กดถามคำถามเจาะลึกด้านล่างได้เลยครับ', followups: ['ต้องใช้เงินทุนเริ่มต้นทั้งหมดกี่บาท?', 'ถ้าตั้งราคา .com ที่ 379 บาท จะได้กำไรกี่บาท?'] },
+        { charId: 'fin', sender: 'Fin (CFO)', role: 'Head of Finance', time: '09:46', text: 'ฝั่งการเงินคำนวณต้นทุน Openprovider ($10.44) เทียบ ResellerClub ($11.20) ไว้แล้วครับ ลองถามจำลองราคาขายหรือเรทค่าเงินดอลลาร์กับผมได้ตลอดเลยครับ!', followups: ['ถ้าดอลลาร์ขึ้นเป็น 36.5 บาท กำไรเหลือเท่าไหร่?'] }
       ],
       activityLog: [
         { time: '09:50:12', actor: 'Bolt', dept: 'Backend', text: 'เชื่อม Cloudflare DoH + RDAP endpoint สำหรับเช็คชื่อโดเมนว่างแบบ Real-time สำเร็จ' },
@@ -900,21 +902,24 @@
       ctx.textAlign = 'center';
       ctx.fillText(nameText, base.x, labelY - 6);
 
-      // Live Work Ticker Bubble (shown when toggle is on, or always for selected character)
-      if (companyState.showBubbles || isSelected) {
-        const ticker = actor.tickers[actor.tickerIndex % actor.tickers.length];
-        ctx.font = `500 11px system-ui, sans-serif`;
+      // Live Work Ticker or Active Meeting Speech Bubble
+      const isSpeaking = Boolean(actor.activeSpeech && actor.speechUntil && actor.speechUntil > performance.now());
+      if (companyState.showBubbles || isSelected || isSpeaking) {
+        const ticker = isSpeaking
+          ? `💬 ${actor.activeSpeech}`
+          : actor.tickers[actor.tickerIndex % actor.tickers.length];
+        ctx.font = `${isSpeaking ? '600' : '500'} 11px system-ui, sans-serif`;
         const twText = ctx.measureText(ticker).width;
-        const bw = Math.min(205, twText + 14);
+        const bw = Math.min(230, twText + 16);
         const by = labelY - pillH - 22;
-        ctx.fillStyle = pal.bubbleBg;
-        ctx.strokeStyle = pal.bubbleBorder;
-        ctx.lineWidth = 1;
+        ctx.fillStyle = isSpeaking ? '#0284c7' : pal.bubbleBg;
+        ctx.strokeStyle = isSpeaking ? '#38bdf8' : pal.bubbleBorder;
+        ctx.lineWidth = isSpeaking ? 1.5 : 1;
         ctx.beginPath();
         ctx.roundRect(base.x - bw / 2, by, bw, 18, 5);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = pal.textMuted;
+        ctx.fillStyle = isSpeaking ? '#ffffff' : pal.textMuted;
         ctx.fillText(ticker, base.x, by + 13, bw - 8);
       }
     }
@@ -1711,31 +1716,150 @@ async def on_payment_paid(payload: Webhook):
             </div>
           </div>
 
-          <!-- Meeting Room Live Chat -->
-          <div class="border border-[var(--border)] rounded-lg bg-[var(--background)] p-2.5 space-y-2">
-            <div class="text-xs font-semibold">บทสนทนาในห้องประชุม:</div>
-            <div id="meeting-chat-log" class="space-y-1.5 max-h-[150px] overflow-y-auto custom-scroll pr-1">
-              ${companyState.meetingChat.map(m => `
-                <div class="text-xs p-2 rounded bg-[var(--card)] border border-[var(--border)]">
-                  <div class="flex items-center justify-between text-[var(--muted-foreground)] mb-0.5">
-                    <strong class="text-[var(--foreground)]">${escapeHtml(m.sender)}</strong>
-                    <span>${m.time}</span>
-                  </div>
-                  <div>${escapeHtml(m.text)}</div>
-                </div>
-              `).join('')}
+          <!-- Meeting Room Interactive Q&A -->
+          <div class="border border-[var(--border)] rounded-lg bg-[var(--background)] p-2.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <div class="text-xs font-bold flex items-center gap-1.5">
+                <span>💬</span>
+                <span>บทสนทนาในห้องประชุม (ถาม-ตอบกับเฮดทุกทีม):</span>
+              </div>
+              <button id="btn-clear-chat" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">ล้างแชท</button>
             </div>
+
+            <!-- Speaker Target Selector -->
+            <div class="space-y-1">
+              <div class="text-xs text-[var(--muted-foreground)]">🎯 เลือกถามใครในห้องประชุม:</div>
+              <div class="flex flex-wrap gap-1">
+                ${[
+                  { id: 'all', label: 'ทุกทีม (Auto)' },
+                  { id: 'pm-pond', label: 'PM ปอนด์' },
+                  { id: 'fin', label: 'Fin (การเงิน)' },
+                  { id: 'bolt', label: 'Bolt (Backend)' },
+                  { id: 'pixel', label: 'Pixel (Frontend)' },
+                  { id: 'archi', label: 'Archi (Database)' },
+                  { id: 'nova', label: 'Nova (การตลาด)' },
+                  { id: 'guard', label: 'Guard (กฎหมาย/.th)' }
+                ].map(t => `
+                  <button type="button" data-chat-target="${t.id}"
+                    class="px-2 py-1 rounded text-xs border cursor-pointer transition ${
+                      companyState.chatTargetHead === t.id
+                        ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent font-semibold'
+                        : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
+                    }">${t.label}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Suggested Questions -->
+            <div class="space-y-1">
+              <div class="text-xs text-[var(--muted-foreground)]">💡 คำถามแนะนำ (คลิกเพื่อถามทันที):</div>
+              <div class="flex gap-1.5 overflow-x-auto pb-1 custom-scroll">
+                ${[
+                  'ต้องใช้เงินทุนเริ่มต้นทั้งหมดกี่บาท?',
+                  'ถ้าตั้งราคา .com ที่ 379 บาท จะได้กำไรกี่บาท?',
+                  'ถ้าลูกค้าอยากจด .co.th หรือ .in.th ต้องทำยังไง?',
+                  'ถ้าลูกค้าสแกนจ่ายเงินแล้ว แต่จดโดเมนไม่สำเร็จ ระบบทำยังไง?',
+                  'เราจะหาลูกค้า 100 เจ้าแรกจากช่องทางไหน?',
+                  'ลูกค้าย้ายโดเมนมาจาก GoDaddy มาที่เราต้องทำยังไง?',
+                  'ขอดูโครงสร้าง Database ทั้ง 5 ตารางหน่อย'
+                ].map(q => `
+                  <button type="button" data-ask-q="${escapeHtml(q)}"
+                    class="shrink-0 px-2.5 py-1 rounded-full text-xs bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--foreground)] cursor-pointer transition">
+                    ${escapeHtml(q)}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Chat Messages Log -->
+            <div id="meeting-chat-log" class="space-y-2 max-h-[280px] overflow-y-auto custom-scroll pr-1">
+              ${companyState.meetingChat.map((m, idx) => {
+                const isBoss = m.charId === 'boss' || String(m.sender).includes('บอส');
+                return `
+                  <div class="text-xs p-2.5 rounded-lg border ${
+                    isBoss
+                      ? 'bg-[var(--primary)]/10 border-[var(--primary)]/40 ml-4'
+                      : 'bg-[var(--card)] border-[var(--border)] mr-2'
+                  } space-y-1.5">
+                    <div class="flex items-center justify-between gap-2 text-[var(--muted-foreground)]">
+                      <span class="font-semibold text-[var(--foreground)]">${escapeHtml(m.sender)} <span class="font-normal text-[var(--muted-foreground)]">(${escapeHtml(m.role || '')})</span></span>
+                      <span class="tabular-nums">${escapeHtml(m.time || '')}</span>
+                    </div>
+                    <div class="whitespace-pre-line leading-relaxed">${escapeHtml(m.text)}</div>
+                    ${m.action ? `
+                      <div class="pt-1">
+                        <button type="button" data-chat-action="${idx}"
+                          class="px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">
+                          ${escapeHtml(m.action.label)}
+                        </button>
+                      </div>
+                    ` : ''}
+                    ${Array.isArray(m.followups) && m.followups.length > 0 ? `
+                      <div class="flex flex-wrap gap-1 pt-1">
+                        ${m.followups.map(fq => `
+                          <button type="button" data-ask-q="${escapeHtml(fq)}"
+                            class="px-2 py-0.5 rounded-full text-xs bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+                            ↳ ${escapeHtml(fq)}
+                          </button>
+                        `).join('')}
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+              ${companyState.isChatLoading ? `
+                <div class="text-xs p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
+                  กำลังวิเคราะห์ตัวเลขและคำตอบจากหัวหน้าทีม...
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Question Input Form -->
             <form id="meeting-chat-form" class="flex gap-1.5">
-              <input id="meeting-chat-input" type="text" placeholder="พิมพ์สั่งการในห้องประชุม เช่น ลดราคาอีกได้ไหม / สั่งทีม Backend..." class="flex-1 px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs" />
-              <button type="submit" class="px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">ส่ง</button>
+              <input id="meeting-chat-input" type="text" placeholder="พิมพ์ถามทีมงานได้ทุกเรื่อง เช่น ขาย 389฿ กำไรเท่าไหร่? / .th ทำยังไง?"
+                class="flex-1 px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs" />
+              <button type="submit" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer shrink-0">
+                ถามทีม
+              </button>
             </form>
           </div>
         </div>
       `;
 
+      const chatLogEl = document.getElementById('meeting-chat-log');
+      if (chatLogEl) chatLogEl.scrollTop = chatLogEl.scrollHeight;
+
       container.querySelectorAll('[data-toggle-head]').forEach(btn => {
         btn.addEventListener('click', () => toggleHeadAttendance(btn.dataset.toggleHead));
       });
+
+      container.querySelectorAll('[data-chat-target]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          companyState.chatTargetHead = btn.dataset.chatTarget;
+          renderMeetingRoom();
+        });
+      });
+
+      container.querySelectorAll('[data-ask-q]').forEach(btn => {
+        btn.addEventListener('click', () => askMeetingQuestion(btn.dataset.askQ));
+      });
+
+      container.querySelectorAll('[data-chat-action]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const msg = companyState.meetingChat[Number(btn.dataset.chatAction)];
+          if (msg && msg.action) handleMeetingAction(msg.action);
+        });
+      });
+
+      const clearChatBtn = document.getElementById('btn-clear-chat');
+      if (clearChatBtn) {
+        clearChatBtn.addEventListener('click', () => {
+          companyState.meetingChat = [
+            { charId: 'pm-pond', sender: 'PM ปอนด์', role: 'Project Manager', time: new Date().toTimeString().slice(0, 5), text: 'พร้อมรับคำถามใหม่ครับบอส! เลือกถามเฉพาะแผนกหรือถามรวมทุกทีมได้เลยครับ', followups: ['ต้องใช้เงินทุนเริ่มต้นทั้งหมดกี่บาท?', 'ถ้าตั้งราคา .com ที่ 379 บาท จะได้กำไรกี่บาท?'] }
+          ];
+          renderMeetingRoom();
+        });
+      }
 
       container.querySelectorAll('[data-decide]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1745,22 +1869,22 @@ async def on_payment_paid(payload: Webhook):
             companyState.registrar = val;
             companyState.decisionsAnswered.registrar = true;
             addActivity('Bolt', 'Backend', `สลับ Endpoint หลังบ้านเป็น ${val === 'openprovider' ? 'Openprovider v1beta' : 'ResellerClub HTTP API'}`);
-            companyState.meetingChat.push({ sender: 'Bolt (Backend)', role: 'Backend Lead', time: 'ตอนนี้', text: `รับทราบครับบอส! สลับ SDK และ Webhook หลังบ้านไปใช้ ${val === 'openprovider' ? 'Openprovider' : 'ResellerClub'} เรียบร้อยครับ` });
+            companyState.meetingChat.push({ charId: 'bolt', sender: 'Bolt (Backend)', role: 'Backend Lead', time: 'ตอนนี้', text: `รับทราบครับบอส! สลับ SDK และ Webhook หลังบ้านไปใช้ ${val === 'openprovider' ? 'Openprovider' : 'ResellerClub'} เรียบร้อยครับ` });
           } else if (key === 'pricing') {
             companyState.pricingStrategy = val;
             companyState.decisionsAnswered.pricing = true;
             addActivity('Nova', 'Marketing', `อัปเดตแคมเปญและป้ายราคาหน้าร้านตามกลยุทธ์ ${val}`);
-            companyState.meetingChat.push({ sender: 'Fin & Nova', role: 'Finance & Marketing', time: 'ตอนนี้', text: `อัปเดตตารางราคาขาย .com และคำนวณ Margin ใหม่เรียบร้อยครับ สามารถกดดูในแท็บเว็บขายโดเมนได้เลย!` });
+            companyState.meetingChat.push({ charId: 'nova', sender: 'Fin & Nova', role: 'Finance & Marketing', time: 'ตอนนี้', text: `อัปเดตตารางราคาขาย .com และคำนวณ Margin ใหม่เรียบร้อยครับ สามารถกดดูในแท็บเว็บขายโดเมนได้เลย!` });
           } else if (key === 'payment') {
             companyState.paymentFlow = val;
             companyState.decisionsAnswered.payment = true;
             addActivity('Mint', 'Finance', `เปิดระบบ ${val === 'promptpay_wht' ? 'หัก ณ ที่จ่าย 3% + โอนบริษัท' : 'PromptPay QR + บัตรเครดิต'}`);
-            companyState.meetingChat.push({ sender: 'Fin (CFO)', role: 'Finance Head', time: 'ตอนนี้', text: `ตั้งค่า Flow รับเงินเป็น ${val === 'promptpay_wht' ? 'PromptPay + รองรับหัก ณ ที่จ่าย 3%' : 'PromptPay QR อัตโนมัติ (1.65%)'} แล้วครับ` });
+            companyState.meetingChat.push({ charId: 'fin', sender: 'Fin (CFO)', role: 'Finance Head', time: 'ตอนนี้', text: `ตั้งค่า Flow รับเงินเป็น ${val === 'promptpay_wht' ? 'PromptPay + รองรับหัก ณ ที่จ่าย 3%' : 'PromptPay QR อัตโนมัติ (1.65%)'} แล้วครับ` });
           } else if (key === 'mvp') {
             companyState.mvpScope = val;
             companyState.decisionsAnswered.mvp = true;
             addActivity('Pixel & Archi', 'Engineering', `ล็อก Scope เฟส 1: ${val === 'full_dns' ? 'รวม Dashboard จัดการ DNS' : 'Storefront + Checkout'}`);
-            companyState.meetingChat.push({ sender: 'Pixel & Archi', role: 'Frontend & DB', time: 'ตอนนี้', text: `รับทราบครับบอส! ${val === 'full_dns' ? 'เปิดหน้าจัดการ DNS (A/CNAME/TXT) ในเว็บ Demo ให้ลองแล้วครับ' : 'โฟกัสความเร็วหน้าค้นหาและจ่ายเงินจบใน 1 นาทีครับ'}` });
+            companyState.meetingChat.push({ charId: 'pixel', sender: 'Pixel & Archi', role: 'Frontend & DB', time: 'ตอนนี้', text: `รับทราบครับบอส! ${val === 'full_dns' ? 'เปิดหน้าจัดการ DNS (A/CNAME/TXT) ในเว็บ Demo ให้ลองแล้วครับ' : 'โฟกัสความเร็วหน้าค้นหาและจ่ายเงินจบใน 1 นาทีครับ'}` });
           }
           renderAll();
         });
@@ -1772,26 +1896,290 @@ async def on_payment_paid(payload: Webhook):
         const input = document.getElementById('meeting-chat-input');
         const msg = input.value.trim();
         if (!msg) return;
-        const nowStr = new Date().toTimeString().slice(0, 5);
-        companyState.meetingChat.push({ sender: '👑 บอส (คุณ)', role: 'CEO', time: nowStr, text: msg });
-
-        // Smart contextual reply from department head
-        let responder = 'PM ปอนด์';
-        let reply = `รับทราบครับบอส! ผมบันทึกคำสั่ง "${msg}" ลงใน Sprint Backlog และแจ้งทีม Pixel/Bolt/Archi แล้วครับ`;
-        if (/ราคา|ถูก|กำไร|ทุน|เงิน|vat|ภาษี/i.test(msg)) {
-          responder = 'Fin (CFO)';
-          reply = `จากต้นทุน ${snap.wholesaleThb}฿ ถ้าราคาขาย ${snap.retailCom}฿ กำไรสุทธิหลังหัก QR 1.65% จะอยู่ที่ ${snap.netProfit.toFixed(2)}฿ ครับ ถ้าอยากขาย 99฿ แนะนำใช้โปรพ่วงทำเว็บ P.T. Tect Studio ครับ`;
-        } else if (/api|backend|ระบบ|rdap|เว็บ|โค้ด|dns/i.test(msg)) {
-          responder = 'Bolt & Pixel';
-          reply = `ฝั่ง Tech พร้อมครับ! ตอนนี้ระบบเช็คชื่อว่างผ่าน Cloudflare DoH + RDAP ทำงานจริงแล้วในแท็บ "เว็บขายโดเมน (Live Demo)" บอสลองกดค้นหาชื่อโดเมนได้เลยครับ`;
-        } else if (/ตลาด|ขาย|โฆษณา|ลูกค้า|คู่แข่ง/i.test(msg)) {
-          responder = 'Nova (CMO)';
-          reply = `จุดขายที่จะชนะ GoDaddy และเจ้าไทยคือราคาต่ออายุที่โปร่งใส (429฿ vs 750฿) แถมปิดบัง WHOIS ฟรีและสแกนจ่าย PromptPay ได้เลยครับ`;
-        }
-        companyState.meetingChat.push({ sender: responder, role: 'Head', time: nowStr, text: reply });
-        addActivity(responder, 'Meeting', `ตอบข้อซักถามบอสในห้องประชุม`);
-        renderAll();
+        input.value = '';
+        askMeetingQuestion(msg);
       });
+    }
+
+    function handleMeetingAction(action) {
+      if (!action) return;
+      if (action.type === 'set_com_price') {
+        companyState.customComRetail = Number(action.value);
+        addActivity('Fin', 'Finance', `ปรับราคา .com เป็น ${action.value}฿/ปี ตามคำสั่งในห้องประชุม`);
+      } else if (action.type === 'set_fx') {
+        companyState.fxRate = Number(action.value);
+        addActivity('Fin', 'Finance', `ปรับเรทคำนวณ FX เป็น ${action.value} ฿/USD`);
+      } else if (action.type === 'set_payment') {
+        companyState.paymentFlow = action.value;
+        companyState.decisionsAnswered.payment = true;
+        addActivity('Mint', 'Finance', `เปิดโหมดการชำระเงิน ${action.value}`);
+      } else if (action.type === 'set_pricing') {
+        companyState.pricingStrategy = action.value;
+        companyState.customComRetail = null;
+        companyState.decisionsAnswered.pricing = true;
+        addActivity('Nova', 'Marketing', `เปลี่ยนกลยุทธ์ราคาเป็น ${action.value}`);
+      } else if (action.type === 'inspect_char') {
+        companyState.selectedCharId = action.value;
+        setActiveMode('inspector');
+      } else if (action.type === 'open_storefront') {
+        setActiveMode('storefront');
+      }
+      renderAll();
+    }
+
+    function localMeetingQaEngine(question, targetHead) {
+      const q = String(question || '').trim();
+      const nums = (q.match(/\d+(?:\.\d+)?/g) || []).map(Number);
+      const snap = getPricingSnapshot();
+      const calcAt = (overridePrice = null, overrideFx = null) => {
+        const fx = Number(overrideFx || companyState.fxRate || 34.5);
+        const isOp = companyState.registrar === 'openprovider';
+        const usd = isOp ? 10.44 : 11.20;
+        const wholesale = usd * fx;
+        const retail = overridePrice !== null ? Number(overridePrice) : snap.retailCom;
+        const vat = retail * 0.07;
+        const total = retail + vat;
+        const fee = total * 0.0165;
+        const profit = retail - wholesale - fee;
+        const monthlyFee = isOp ? 9.9 * fx : 0;
+        const breakEven = profit > 0 && monthlyFee > 0 ? Math.ceil(monthlyFee / profit) : 0;
+        return { fx, isOp, usd, wholesale, retail, vat, total, fee, profit, monthlyFee, breakEven, regName: isOp ? 'Openprovider (ราคาทุนโรงงาน)' : 'ResellerClub Prepaid' };
+      };
+
+      const isStartupCapital = /ทุนเริ่มต้น|ใช้เงิน|งบ|มัดจำ|ลงทุน|เท่าไหร่.*เริ่ม|เริ่ม.*กี่บาท/i.test(q);
+      const isFxQuestion = /ดอลลาร์|ค่าเงิน|fx|usd|บาท.*ต่อ.*ดอล/i.test(q);
+      const isVolumeTarget = /กี่โดเมน|เป้า|เดือนละ|ยอดขาย|คุ้มทุน/i.test(q);
+      const isPriceOrProfit = /ราคา|กำไร|ขาดทุน|ขายที่|ตั้งราคา|ต้นทุน|ถูกกว่า/i.test(q);
+      const isTaxQuestion = /ภาษี|vat|หัก ณ ที่จ่าย|wht|ใบกำกับ|นิติบุคคล/i.test(q);
+      const isThDomain = /\.th|co\.th|in\.th|thnic|ภ\.พ\.|เอกสาร/i.test(q);
+      const isFailureOrRace = /ไม่สำเร็จ|จ่ายเงินแล้ว|ล้มเหลว|ซ้ำ|ค้าง|คืนเงิน|refund|error|พัง|race/i.test(q);
+      const isBackendDns = /api|backend|rdap|doh|webhook|dns|nameserver|ssl|cloudflare|openprovider|resellerclub/i.test(q);
+      const isDbQuestion = /database|db|ฐานข้อมูล|ตาราง|sql|postgres|schema|ข้อมูล/i.test(q);
+      const isTransferQuestion = /ย้าย|transfer|epp|godaddy|namecheap|hostatom/i.test(q);
+      const isMarketingQuestion = /หาลูกค้า|การตลาด|โฆษณา|โปร|แคมเปญ|seo|100|เจ้าแรก|ขายยังไง/i.test(q);
+      const isFrontendQuestion = /หน้าเว็บ|ui|ux|มือถือ|frontend|ออกแบบ|ตะกร้า|qr/i.test(q);
+
+      if (isStartupCapital || (targetHead === 'fin' && /ทุน|เริ่ม/i.test(q))) {
+        return [{
+          charId: 'fin', sender: 'Fin (CFO)', role: 'Head of Finance',
+          text: 'สรุปงบเริ่มต้นจริงที่บอสต้องเตรียมมี 3 ก้อนครับ:\n1) ค่ามัดจำ Registrar: Openprovider เติมเครดิต ~1,500–2,000฿ + ค่าสมาชิก ~$9.90/เดือน (~342฿) | ResellerClub เติมเครดิต ~3,000฿ (ไม่มีรายเดือน)\n2) PromptPay QR (Omise/Stripe): ค่าเปิด 0฿ หักค่าธรรมเนียมเฉพาะตอนขายได้ 1.65%\n3) Vercel + PostgreSQL: 0฿/เดือน ช่วงเริ่มต้น\nรวมใช้ทุนหมุนเวียนเริ่มต้น ~2,000–3,500 บาท ก็เปิดขายจริงได้ทันทีครับ!',
+          canvasSpeech: 'ทุนเริ่มต้น ~2,000–3,500฿ เปิดร้านได้เลย!',
+          action: null,
+          followups: ['ถ้าขาย .com ราคา 399 บาท กี่โดเมนถึงคืนทุน?', 'ถ้าตั้งราคา .com ที่ 379 บาท จะได้กำไรกี่บาท?']
+        }];
+      }
+
+      if (isFxQuestion && nums.length > 0) {
+        const newFx = nums.find(n => n >= 25 && n <= 45) || 36;
+        const s = calcAt(null, newFx);
+        return [{
+          charId: 'fin', sender: 'Fin (CFO)', role: 'Head of Finance',
+          text: `ลองจำลองเรทเงิน USD/THB = ${s.fx} บาท (${s.regName}):\n• ต้นทุน .com ($${s.usd}) = ${s.wholesale.toFixed(2)} ฿\n• ที่ราคาขาย ${s.retail}฿ (หัก QR ${s.fee.toFixed(2)}฿)\n• กำไรสุทธิเหลือ ${s.profit.toFixed(2)} ฿/โดเมน ${s.profit < 15 ? '(บางมาก แนะนำตั้ง 419฿+ เพื่อกันค่าเงินผันผวนครับ)' : '(ยังกำไรปลอดภัยครับ)'}`,
+          canvasSpeech: `เรท ${s.fx}฿ → กำไร ${s.profit.toFixed(0)}฿/โดเมน`,
+          action: { label: `⚡ จำลองเรทเงิน ${s.fx}฿ ในตัวคำนวณ`, type: 'set_fx', value: s.fx },
+          followups: ['ถ้าตั้งราคา .com ที่ 419 บาท จะได้กำไรกี่บาท?', 'ต้องใช้เงินทุนเริ่มต้นทั้งหมดกี่บาท?']
+        }];
+      }
+
+      if ((isPriceOrProfit || targetHead === 'fin') && !isTaxQuestion && !isVolumeTarget) {
+        const p = nums.find(n => n >= 90 && n <= 3000) || null;
+        const s = calcAt(p);
+        const diffMarket = 650 - s.retail;
+        const out = [{
+          charId: 'fin', sender: 'Fin (CFO)', role: 'Head of Finance',
+          text: `คำนวณราคาขาย .com ที่ ${s.retail} บาท/ปี (${s.regName}, FX ${s.fx}฿):\n• ต้นทุนจาก Registrar: ${s.wholesale.toFixed(2)} ฿ ($${s.usd})\n• ลูกค้าโอนรวม VAT 7%: ${s.total.toFixed(2)} ฿ (หัก PromptPay QR 1.65% = ${s.fee.toFixed(2)} ฿)\n• กำไรสุทธิเข้าบริษัท: ${s.profit >= 0 ? '+' : ''}${s.profit.toFixed(2)} ฿/โดเมน\n${s.isOp ? `• จุดคุ้มทุนรายเดือน (~${s.monthlyFee.toFixed(0)}฿/ด.): ${s.breakEven > 0 ? s.breakEven + ' โดเมน/เดือน' : 'ต้องตั้งราคาเกินทุนก่อนครับ'}` : '• ไม่มีค่ารายเดือน กำไรเข้าตั้งแต่วันแรกที่ขายได้'}`,
+          canvasSpeech: `ขาย ${s.retail}฿ → กำไร ${s.profit.toFixed(2)}฿`,
+          action: (p && p >= 350 && p <= 650) ? { label: `⚡ ปรับราคา .com เป็น ${s.retail}฿ ตามที่ถาม`, type: 'set_com_price', value: s.retail } : null,
+          followups: ['ต้องใช้เงินทุนเริ่มต้นทั้งหมดกี่บาท?', 'ถ้าดอลลาร์ขึ้นเป็น 36.5 บาท กำไรเหลือเท่าไหร่?']
+        }];
+        if (diffMarket > 0 && targetHead === 'all') {
+          out.push({
+            charId: 'nova', sender: 'Nova (CMO)', role: 'Head of Marketing',
+            text: `ฝั่งการตลาดเสริมครับ: ที่ ${s.retail}฿ เราถูกกว่าค่าเฉลี่ยเจ้าใหญ่ (~650฿ รวม WHOIS) ถึง ${diffMarket}฿/ปี เอาไปยิงแคมเปญ "ย้ายโดเมนมาที่เรา ประหยัดทันที ${diffMarket}฿/ปี" ได้เลยครับ!`,
+            canvasSpeech: `ถูกกว่าเจ้าอื่น ${diffMarket}฿/ปี!`,
+            action: null,
+            followups: []
+          });
+        }
+        return out;
+      }
+
+      if (isVolumeTarget) {
+        const targetProfit = nums.find(n => n >= 1000) || 10000;
+        const s = calcAt();
+        const per = Math.max(1, s.profit);
+        const needed = Math.ceil((targetProfit + s.monthlyFee) / per);
+        return [{
+          charId: 'fin', sender: 'Fin (CFO)', role: 'Head of Finance',
+          text: `ที่กำไรสุทธิปัจจุบัน ${s.profit.toFixed(2)}฿/โดเมน (ขาย ${s.retail}฿ ผ่าน ${s.regName}):\n• จุดคุ้มทุนค่า SaaS รายเดือน: ${s.breakEven || 1} โดเมน/เดือน\n• ถ้าอยากได้กำไรสุทธิเดือนละ ${targetProfit.toLocaleString()} บาท จากค่าโดเมนอย่างเดียว ต้องขาย ~${needed.toLocaleString()} โดเมน/เดือน\n• แต่ถ้าพ่วงแพ็กเกจทำเว็บ P.T. Tect Studio (กำไร 4,500฿+/งาน) ขายแค่ 3 โปรเจกต์ก็ทะลุเป้าแล้วครับ!`,
+          canvasSpeech: `เป้า ${targetProfit.toLocaleString()}฿ → ~${needed} โดเมน`,
+          action: null,
+          followups: ['เราจะหาลูกค้า 100 เจ้าแรกจากช่องทางไหน?', 'ถ้าตั้งราคา .com ที่ 449 บาท จะได้กำไรกี่บาท?']
+        }];
+      }
+
+      if (isTaxQuestion || targetHead === 'mint') {
+        return [{
+          charId: 'mint', sender: 'Mint', role: 'Accounting & Tax',
+          text: `ฝั่งบัญชีและภาษีวาง Flow ไว้ 2 แบบครับ:\n1) บุคคลทั่วไป: คำนวณ VAT 7% ในหน้า Checkout (${snap.retailCom}฿ + VAT ${snap.vat}฿ = ${snap.customerTotal}฿) ออกใบกำกับภาษีแบบย่อส่งอีเมล\n2) บริษัท/คลินิก: กรอกเลขผู้เสียภาษี + แนบใบ 50 ทวิ หัก ณ ที่จ่าย 3% (${(snap.retailCom * 0.03).toFixed(2)}฿) ระบบบันทึกใน domain_orders ให้อัตโนมัติครับ`,
+          canvasSpeech: 'รองรับ VAT 7% + หัก ณ ที่จ่าย 3%',
+          action: { label: '⚡ เปิดโหมดรับโอนบริษัท + WHT 3%', type: 'set_payment', value: 'promptpay_wht' },
+          followups: ['ต้องใช้เงินทุนเริ่มต้นทั้งหมดกี่บาท?', 'ถ้าตั้งราคา .com ที่ 399 บาท จะได้กำไรกี่บาท?']
+        }];
+      }
+
+      if (isThDomain || targetHead === 'guard') {
+        return [{
+          charId: 'guard', sender: 'Guard', role: 'Legal & ICANN Compliance',
+          text: 'สำหรับโดเมนไทย (.co.th / .in.th) ต้องจดผ่านพาร์ทเนอร์ THNIC ครับ:\n• .in.th (ทุน ~500฿ ขาย ~590฿): ใช้รูปบัตรประชาชน 1 ใบ อนุมัติใน 1–24 ชม.\n• .co.th (ทุน ~759฿ ขาย ~850฿): ต้องแนบหนังสือรับรองบริษัทหรือ ภ.พ.20 ที่ชื่อตรงกับโดเมน\n• ข้อควรระวัง ICANN: โดเมนใหม่ติด Transfer Lock 60 วัน และเราจะเปิด WHOIS Privacy ฟรีให้ลูกค้า .com/.net/.ai/.io ทุกคนครับ',
+          canvasSpeech: '.co.th ใช้ ภ.พ.20 / .in.th ใช้บัตร ปชช.',
+          action: null,
+          followups: ['ลูกค้าย้ายโดเมนมาจาก GoDaddy มาที่เราต้องทำยังไง?', 'ขอดูโครงสร้าง Database ทั้ง 5 ตารางหน่อย']
+        }];
+      }
+
+      if (isFailureOrRace) {
+        return [{
+          charId: 'bolt', sender: 'Bolt', role: 'Backend Lead',
+          text: 'เคสจ่าย PromptPay แล้วแต่ API จดโดเมนเกิด Error ระบบป้องกัน 3 ชั้นครับ:\n1) ใช้ Idempotency Key (gateway_ref) กันตัดเงินซ้ำ และบันทึกสถานะ paid_pending_retry\n2) ถ้ายิง Retry 3 ครั้งแล้วยังไม่สำเร็จ (เช่น โดนตัดหน้าจดไปเสี้ยววินาที) แจ้งเตือนเข้า LINE OA ทันที\n3) ให้ลูกค้าเลือกเปลี่ยนชื่อโดเมนใหม่ทันทีโดยไม่เสียเงินเพิ่ม หรือกดคืนเงินอัตโนมัติภายใน 24 ชม. ครับ',
+          canvasSpeech: 'มี Idempotency + Retry + คืนเงินอัตโนมัติ',
+          action: null,
+          followups: ['ขอดูโครงสร้าง Database ทั้ง 5 ตารางหน่อย', 'ทดสอบเช็คโดเมนจริงใน Storefront']
+        }];
+      }
+
+      if (isDbQuestion || targetHead === 'archi') {
+        return [{
+          charId: 'archi', sender: 'Archi', role: 'Database Architect',
+          text: 'PostgreSQL (database/schema.sql) มี 5 ตารางหลักครับ:\n1) users — ข้อมูลลูกค้าและเลขผู้เสียภาษี\n2) tld_pricing_catalog — ต้นทุน USD, ราคาขาย, โปร 99฿, ราคาต่ออายุ\n3) domains — ชื่อโดเมน, provider_domain_id, วันหมดอายุ, nameservers (JSONB)\n4) domain_orders — ยอดโอน PromptPay/WHT, VAT 7%, gateway_ref\n5) dns_records — เก็บ A, CNAME, MX, TXT, TTL สำหรับลูกค้าแก้เองครับ',
+          canvasSpeech: 'PostgreSQL 5 ตาราง + JSONB Nameservers',
+          action: { label: '⚡ เปิดดูหน้าจอ Database ของ Archi', type: 'inspect_char', value: 'archi' },
+          followups: ['ถ้าลูกค้าสแกนจ่ายเงินแล้ว แต่จดโดเมนไม่สำเร็จ ระบบทำยังไง?', 'ถ้าลูกค้าอยากจด .co.th หรือ .in.th ต้องทำยังไง?']
+        }];
+      }
+
+      if (isTransferQuestion) {
+        return [{
+          charId: 'sky', sender: 'Sky', role: 'Customer Success',
+          text: `ลูกค้าย้ายโดเมนมาจาก GoDaddy / HostAtom ทำได้ใน 3 ขั้นตอนครับ:\n1) ปลด Registrar Lock และขอรหัส EPP / Auth Code จากเจ้าเดิม\n2) กรอกโดเมน + EPP Code ในเว็บเรา ชำระค่าต่ออายุ 1 ปี (${snap.retailCom}฿) — วันใช้งานเดิมไม่หายและบวกเพิ่มให้ 1 ปีเต็ม!\n3) ระบบยิง Transfer API รอ Approve อีเมล เสร็จไวสุดใน 30 นาทีครับ`,
+          canvasSpeech: 'ย้ายค่ายใช้ EPP Code + วันใช้งานไม่หาย!',
+          action: null,
+          followups: ['เราจะหาลูกค้า 100 เจ้าแรกจากช่องทางไหน?', 'ถ้าตั้งราคา .com ที่ 379 บาท จะได้กำไรกี่บาท?']
+        }];
+      }
+
+      if (isMarketingQuestion || targetHead === 'nova') {
+        return [{
+          charId: 'nova', sender: 'Nova (CMO)', role: 'Head of Marketing',
+          text: 'แผนหาลูกค้า 100 เจ้าแรกครับ:\n1) พ่วงแพ็กเกจทำเว็บ P.T. Tect Studio (โปร .com ปีแรก 99฿) กับคลินิกและรีสอร์ต\n2) ยิงคอนเทนต์เปรียบเทียบจุดเจ็บ: "ต่ออายุ .com ปีละ 429฿ vs เจ้าใหญ่ 750฿+ แถมฟรี WHOIS Privacy & ตั้ง DNS ภาษาไทย"\n3) ปล่อยเครื่องมือฟรีเช็ค DNS/WHOIS บนเว็บสตูดิโอเพื่อดึง Organic Traffic ครับ',
+          canvasSpeech: 'โปร 99฿ พ่วงเว็บ + ย้ำราคาต่ออายุถูก 429฿',
+          action: { label: '⚡ ลองเปิดโหมดโปร 99฿ พ่วงเว็บ', type: 'set_pricing', value: 'bundle_99' },
+          followups: ['ลูกค้าย้ายโดเมนมาจาก GoDaddy มาที่เราต้องทำยังไง?', 'ต้องใช้เงินทุนเริ่มต้นทั้งหมดกี่บาท?']
+        }];
+      }
+
+      if (isBackendDns || targetHead === 'bolt') {
+        return [{
+          charId: 'bolt', sender: 'Bolt', role: 'Backend Lead',
+          text: `Backend ทำงาน 2 ชั้นครับ:\n• เช็คโดเมนว่าง: ใช้ RDAP + Cloudflare DoH (< 200ms ไม่เปลืองโควตา)\n• จดโดเมนจริง: เมื่อ PromptPay Webhook สำเร็จ ยิงเข้า ${companyState.registrar === 'openprovider' ? 'Openprovider /v1beta/domains' : 'ResellerClub /domains/register.json'} พร้อมเปิด WHOIS Privacy และตั้ง Nameservers อัตโนมัติครับ`,
+          canvasSpeech: 'RDAP + Cloudflare DoH < 200ms จดอัตโนมัติ',
+          action: { label: '⚡ ไปทดสอบเช็คโดเมนจริงใน Storefront', type: 'open_storefront', value: true },
+          followups: ['ถ้าลูกค้าสแกนจ่ายเงินแล้ว แต่จดโดเมนไม่สำเร็จ ระบบทำยังไง?', 'ขอดูโครงสร้าง Database ทั้ง 5 ตารางหน่อย']
+        }];
+      }
+
+      if (isFrontendQuestion || targetHead === 'pixel') {
+        return [{
+          charId: 'pixel', sender: 'Pixel', role: 'Frontend Lead',
+          text: 'Frontend ออกแบบให้ปิดการขายใน 3 คลิก: ช่องค้นหาเดียวเช็คครบ 6 นามสกุล + ป้ายเทียบราคาคู่แข่ง + ตะกร้า PromptPay QR ในหน้าเดียว รองรับมือถือ 360px และมีหน้า Dashboard ให้ลูกค้าแก้ DNS เองได้ครับ',
+          canvasSpeech: 'ค้นหา → สแกน PromptPay จบใน 3 คลิก',
+          action: { label: '⚡ ลองเล่นหน้าเว็บจริงที่ Pixel ทำ', type: 'open_storefront', value: true },
+          followups: ['ถ้าตั้งราคา .com ที่ 379 บาท จะได้กำไรกี่บาท?', 'เราจะหาลูกค้า 100 เจ้าแรกจากช่องทางไหน?']
+        }];
+      }
+
+      const fallbackMeta = CHAR_META_CLIENT[targetHead] || CHAR_META_CLIENT['pm-pond'];
+      return [{
+        charId: fallbackMeta.charId,
+        sender: fallbackMeta.sender,
+        role: fallbackMeta.role,
+        text: `${fallbackMeta.sender} รับทราบคำถาม "${q}" ครับบอส! ตอนนี้บริษัทอ้างอิง ${snap.isOp ? 'Openprovider' : 'ResellerClub'} ราคาขาย .com ${snap.retailCom}฿/ปี (กำไรสุทธิ ${snap.netProfit.toFixed(2)}฿) บอสลองกดถามคำถามแนะนำด้านล่าง หรือระบุตัวเลขราคา/ค่าเงินที่อยากคำนวณได้เลยครับ`,
+        canvasSpeech: 'พร้อมตอบทุกคำถามครับบอส!',
+        action: null,
+        followups: ['ต้องใช้เงินทุนเริ่มต้นทั้งหมดกี่บาท?', 'ถ้าตั้งราคา .com ที่ 379 บาท จะได้กำไรกี่บาท?', 'ถ้าลูกค้าอยากจด .co.th หรือ .in.th ต้องทำยังไง?']
+      }];
+    }
+
+    const CHAR_META_CLIENT = {
+      'pm-pond': { charId: 'pm-pond', sender: 'PM ปอนด์', role: 'Project Manager' },
+      'fin': { charId: 'fin', sender: 'Fin (CFO)', role: 'Head of Finance' },
+      'bolt': { charId: 'bolt', sender: 'Bolt', role: 'Backend Lead' },
+      'pixel': { charId: 'pixel', sender: 'Pixel', role: 'Frontend Lead' },
+      'archi': { charId: 'archi', sender: 'Archi', role: 'Database Architect' },
+      'nova': { charId: 'nova', sender: 'Nova (CMO)', role: 'Head of Marketing' },
+      'guard': { charId: 'guard', sender: 'Guard', role: 'Legal & ICANN Compliance' }
+    };
+
+    async function askMeetingQuestion(questionText) {
+      const q = String(questionText || '').trim();
+      if (!q || companyState.isChatLoading) return;
+      const nowStr = new Date().toTimeString().slice(0, 5);
+      companyState.meetingChat.push({ charId: 'boss', sender: '👑 บอส (คุณ)', role: 'CEO', time: nowStr, text: q });
+      companyState.isChatLoading = true;
+      renderMeetingRoom();
+
+      let replies = null;
+      try {
+        const resp = await fetch('/api/meeting-chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            question: q,
+            targetHead: companyState.chatTargetHead,
+            companyState: {
+              registrar: companyState.registrar,
+              pricingStrategy: companyState.pricingStrategy,
+              paymentFlow: companyState.paymentFlow,
+              mvpScope: companyState.mvpScope,
+              fxRate: companyState.fxRate,
+              customComRetail: companyState.customComRetail
+            }
+          })
+        });
+        const ctype = resp.headers.get('content-type') || '';
+        if (resp.ok && ctype.includes('application/json')) {
+          const data = await resp.json();
+          if (Array.isArray(data.replies) && data.replies.length > 0) {
+            replies = data.replies;
+          }
+        }
+      } catch (_) {}
+
+      if (!replies) {
+        replies = localMeetingQaEngine(q, companyState.chatTargetHead);
+      }
+
+      companyState.isChatLoading = false;
+      const replyTime = new Date().toTimeString().slice(0, 5);
+      for (const r of replies) {
+        companyState.meetingChat.push({
+          charId: r.charId || 'pm-pond',
+          sender: r.sender || 'PM ปอนด์',
+          role: r.role || 'Head',
+          time: replyTime,
+          text: r.text,
+          action: r.action || null,
+          followups: r.followups || []
+        });
+        const actor = charActors.find(a => a.id === r.charId);
+        if (actor && r.canvasSpeech) {
+          actor.activeSpeech = r.canvasSpeech;
+          actor.speechUntil = performance.now() + 9000;
+        }
+        addActivity(r.sender || 'PM ปอนด์', 'Meeting Q&A', `ตอบคำถามบอส: "${q.slice(0, 40)}${q.length > 40 ? '...' : ''}"`);
+      }
+
+      renderAll();
     }
 
     function generatePromptPaySvg(seedText) {
